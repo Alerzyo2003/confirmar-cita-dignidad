@@ -7,12 +7,14 @@ const supabaseAdmin = createClient(
 )
 
 export async function POST(req: Request) {
-  const { citaId } = await req.json()
+  const { citaId, via } = await req.json()
+  // Se guarda por dónde confirmó (correo / whatsapp) para medir qué medio funciona
+  const origen = via === 'correo' || via === 'whatsapp' ? via : 'enlace'
   if (!citaId) return NextResponse.json({ error: 'Falta citaId' }, { status: 400 })
 
   const { data, error } = await supabaseAdmin
     .from('citas')
-    .update({ estado: 'confirmado_tel' })
+    .update({ estado: 'confirmado_tel', confirmado_via: origen, confirmado_en: new Date().toISOString() })
     .eq('id', citaId)
     .select()
     .maybeSingle()

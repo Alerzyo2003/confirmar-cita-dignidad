@@ -20,8 +20,10 @@ const BRAND_BAR = [GREEN, TEAL, AMBER, MAGENTA]
 
 export default function ConfirmarCitaClient({
   cita,
+  via,
 }: {
   cita: any
+  via?: string
 }) {
   const [confirmado, setConfirmado] = useState(
     cita.estado === 'confirmado_tel'
@@ -60,6 +62,7 @@ export default function ConfirmarCitaClient({
         },
         body: JSON.stringify({
           citaId: cita.id,
+          via,
         }),
       })
 

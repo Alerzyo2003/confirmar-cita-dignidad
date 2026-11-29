@@ -9,8 +9,10 @@ const supabaseAdmin = createClient(
 )
 
 // Si usas Next.js 15, params es una Promesa:
-export default async function ConfirmarCitaPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ConfirmarCitaPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ via?: string }> }) {
   const { id } = await params;
+  // Desde dónde llegó el paciente (correo o WhatsApp), para saber qué medio funciona mejor
+  const { via } = await searchParams;
 
   const { data: cita } = await supabaseAdmin
     .from('citas')
@@ -26,5 +28,5 @@ export default async function ConfirmarCitaPage({ params }: { params: Promise<{ 
     )
   }
 
-  return <ConfirmarCitaClient cita={cita} />
+  return <ConfirmarCitaClient cita={cita} via={via} />
 }

@@ -60,6 +60,8 @@ function linkWhatsApp(mensaje: string) {
 
 type Especialidad = { id: string; nombre: string; cantidadProfesionales: number }
 type Profesional = { id: string; user_id: string; nombre: string; apellido: string; especialidades: string[] }
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
 type Paciente = { id: string; nombre: string; apellido: string; rut: string; telefono: string | null; email?: string; activo: boolean; motivo_deshabilitado: string | null }
 type DiaDisponible = { fecha: string; diaNombre: string; diaNumero: number; slots: string[] }
 type Paso = 'inicio' | 'especialidades' | 'profesionalesPorEspecialidad' | 'profesionales' | 'documento' | 'fecha_hora' | 'exito'
@@ -578,8 +580,12 @@ export default function AgendarClient() {
                           creandoNuevo={creandoNuevo}
                           onCancel={() => { setCreandoNuevo(false); setError('') }}
                           onSubmit={() => {
-                            if (!datosNuevoPaciente.nombre.trim() || !datosNuevoPaciente.apellido.trim() || !datosNuevoPaciente.rut.trim() || !datosNuevoPaciente.telefono.trim()) {
-                              setError('Completa nombre, apellido, RUT y teléfono para continuar.')
+                            if (!datosNuevoPaciente.nombre.trim() || !datosNuevoPaciente.apellido.trim() || !datosNuevoPaciente.rut.trim() || !datosNuevoPaciente.telefono.trim() || !datosNuevoPaciente.email.trim()) {
+                              setError('Completa nombre, apellido, RUT, teléfono y correo para continuar.')
+                              return
+                            }
+                            if (!EMAIL_VALIDO.test(datosNuevoPaciente.email.trim())) {
+                              setError('Revisa tu correo: debe tener el formato nombre@dominio.cl')
                               return
                             }
                             setError('')
@@ -589,7 +595,7 @@ export default function AgendarClient() {
                               apellido: datosNuevoPaciente.apellido,
                               rut: datosNuevoPaciente.rut,
                               telefono: datosNuevoPaciente.telefono,
-                              email: datosNuevoPaciente.email,
+                              email: datosNuevoPaciente.email.trim().toLowerCase(),
                               activo: true,
                               motivo_deshabilitado: null,
                             })
@@ -1076,8 +1082,9 @@ function NewPatientForm({
         <input aria-label="Apellido" type="text" placeholder="Apellido" className={inputClass} value={data.apellido} onChange={(e) => setData({ ...data, apellido: e.target.value })} />
         <input aria-label="RUT o documento" type="text" placeholder="RUT o documento" className={inputClass} value={data.rut} onChange={(e) => setData({ ...data, rut: e.target.value })} />
         <input aria-label="Teléfono" type="tel" placeholder="Teléfono" className={inputClass} value={data.telefono} onChange={(e) => setData({ ...data, telefono: e.target.value })} />
-        <input aria-label="Correo" type="email" placeholder="Correo (opcional)" className={`${inputClass} sm:col-span-2`} value={data.email} onChange={(e) => setData({ ...data, email: e.target.value })} />
+        <input aria-label="Correo" type="email" inputMode="email" autoComplete="email" placeholder="Correo electrónico" className={`${inputClass} sm:col-span-2`} value={data.email} onChange={(e) => setData({ ...data, email: e.target.value })} />
       </div>
+      <p className="mt-2 text-xs font-semibold text-slate-500">Te enviaremos al correo la confirmación y el recordatorio de tu hora.</p>
       <div className="mt-3 flex gap-2">
         {creandoNuevo && (
           <button type="button" onClick={onCancel} className="w-1/3 rounded-xl border bg-white py-3 text-xs font-extrabold uppercase tracking-wide text-slate-400" style={{ borderColor: BORDER }}>

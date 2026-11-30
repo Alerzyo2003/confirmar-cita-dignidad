@@ -21,6 +21,10 @@ export async function POST(req: Request) {
 
     // 🛑 1. SI ES PACIENTE NUEVO, LO CREAMOS PRIMERO
     if (!finalPacienteId && pacienteNuevo) {
+       const emailNuevo = String(pacienteNuevo.email || '').trim().toLowerCase()
+       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailNuevo)) {
+         return NextResponse.json({ error: 'Ingresa un correo electrónico válido.' }, { status: 400 })
+       }
        const rutFinal = esOtroDocumento ? pacienteNuevo.rut.trim() : rutParaGuardar(pacienteNuevo.rut.trim());
 
        // Buscar si el paciente ya existe, aunque su RUT esté guardado con o sin puntos/guion
@@ -37,7 +41,7 @@ export async function POST(req: Request) {
                apellido: pacienteNuevo.apellido.toUpperCase().trim(),
                rut: rutFinal,
                telefono: pacienteNuevo.telefono,
-               email: pacienteNuevo.email,
+               email: emailNuevo,
                extranjero: esOtroDocumento,
                activo: true
            }]).select('id').single();

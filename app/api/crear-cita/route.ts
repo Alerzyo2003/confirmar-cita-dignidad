@@ -1,6 +1,9 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { buscarPacientePorRut, rutParaGuardar } from '@/lib/rutPacientes'
+import { EMAIL_VALIDO, enviarAvisoSolicitudPendiente } from '@/lib/correo/solicitudWeb'
+
+export const maxDuration = 60
 
 
 export async function POST(req: Request) {
@@ -10,7 +13,13 @@ export async function POST(req: Request) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     )
 
-    const { pacienteId, pacienteNuevo, profesionalId, fecha, hora, esOtroDocumento } = await req.json()
+    const { pacienteId, pacienteNuevo, profesionalId, fecha, hora, esOtroDocumento, email } = await req.json()
+
+    // Correo opcional: si viene, debe tener formato válido
+    const emailIngresado = String(email ?? pacienteNuevo?.email ?? '').trim().toLowerCase()
+    if (emailIngresado && !EMAIL_VALIDO.test(emailIngresado)) {
+      return NextResponse.json({ error: 'Revisa tu correo: debe tener el formato nombre@dominio.cl' }, { status: 400 })
+    }
 
     // Verificamos que envíen al menos un ID existente o los datos del paciente nuevo
     if ((!pacienteId && !pacienteNuevo) || !profesionalId || !fecha || !hora) {
@@ -21,10 +30,6 @@ export async function POST(req: Request) {
 
     // 🛑 1. SI ES PACIENTE NUEVO, LO CREAMOS PRIMERO
     if (!finalPacienteId && pacienteNuevo) {
-       const emailNuevo = String(pacienteNuevo.email || '').trim().toLowerCase()
-       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailNuevo)) {
-         return NextResponse.json({ error: 'Ingresa un correo electrónico válido.' }, { status: 400 })
-       }
        const rutFinal = esOtroDocumento ? pacienteNuevo.rut.trim() : rutParaGuardar(pacienteNuevo.rut.trim());
 
        // Buscar si el paciente ya existe, aunque su RUT esté guardado con o sin puntos/guion
@@ -41,7 +46,7 @@ export async function POST(req: Request) {
                apellido: pacienteNuevo.apellido.toUpperCase().trim(),
                rut: rutFinal,
                telefono: pacienteNuevo.telefono,
-               email: emailNuevo,
+               email: emailIngresado || null,
                extranjero: esOtroDocumento,
                activo: true
            }]).select('id').single();
@@ -53,6 +58,14 @@ export async function POST(req: Request) {
            finalPacienteId = pData.id;
        }
     }
+
+    // Si escribió un correo y su ficha no tenía uno, se guarda (nunca se reemplaza uno existente)
+    const { data: ficha } = await supabaseAdmin.from('pacientes').select('nombre, email').eq('id', finalPacienteId).maybeSingle()
+    const emailFicha = String(ficha?.email || '').trim().toLowerCase()
+    if (emailIngresado && !EMAIL_VALIDO.test(emailFicha)) {
+      await supabaseAdmin.from('pacientes').update({ email: emailIngresado }).eq('id', finalPacienteId)
+    }
+    const emailAviso = emailIngresado || (EMAIL_VALIDO.test(emailFicha) ? emailFicha : '')
 
     // 2. Armar la hora de inicio exacta
     const inicioTimestamp = `${fecha}T${hora}:00`
@@ -83,7 +96,15 @@ export async function POST(req: Request) {
         throw new Error("Ocurrió un error al intentar crear la cita en la agenda.");
     }
 
-    return NextResponse.json({ success: true, cita: data })
+    // Aviso por correo "pendiente de confirmación" (después de responder, no retrasa al paciente)
+    if (emailAviso) {
+      after(() => enviarAvisoSolicitudPendiente({
+        citaId: data.id, pacienteId: finalPacienteId, email: emailAviso,
+        nombre: ficha?.nombre || pacienteNuevo?.nombre || '', fecha, hora, profesionalId,
+      }))
+    }
+
+    return NextResponse.json({ success: true, cita: data, correo: emailAviso ? true : false })
 
   } catch (error: any) {
     console.error("Error al agendar:", error)

@@ -147,6 +147,8 @@ export default function AgendarClient() {
 
   const [creandoNuevo, setCreandoNuevo] = useState(false)
   const [datosNuevoPaciente, setDatosNuevoPaciente] = useState({ nombre: '', apellido: '', rut: '', telefono: '', email: '' })
+  // Correo opcional del paciente con ficha, para enviarle el aviso de la solicitud
+  const [correoAviso, setCorreoAviso] = useState('')
 
   const [diasDisponibles, setDiasDisponibles] = useState<DiaDisponible[]>([])
   const [diaSeleccionado, setDiaSeleccionado] = useState<DiaDisponible | null>(null)
@@ -279,6 +281,7 @@ export default function AgendarClient() {
           fecha: diaSeleccionado.fecha,
           hora: horaSeleccionada,
           esOtroDocumento,
+          email: pacienteEncontrado.id === 'NUEVO' ? (pacienteEncontrado.email || '') : correoAviso.trim().toLowerCase(),
         }),
       })
       if (!res.ok) {
@@ -568,7 +571,29 @@ export default function AgendarClient() {
                             <EvaluationNotice compact />
                           )}
 
-                          <PrimaryButton color={AMBER} disabled={tieneTratamientos && !aceptaSoloEvaluacion} onClick={cargarHorarios}>
+                          <div>
+                            <label htmlFor="correo-aviso" className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">Tu correo (opcional)</label>
+                            <input
+                              id="correo-aviso"
+                              type="email"
+                              inputMode="email"
+                              autoComplete="email"
+                              placeholder="nombre@correo.cl"
+                              value={correoAviso}
+                              onChange={(e) => { setCorreoAviso(e.target.value); setError('') }}
+                              className="mt-1.5 w-full rounded-xl border bg-[#F8FAFC] px-3.5 py-3 text-sm font-bold text-[#071B3A] outline-none transition focus:border-[#0A9BB8] focus:ring-2 focus:ring-[#0A9BB8]/10"
+                              style={{ borderColor: BORDER }}
+                            />
+                            <p className="mt-1.5 text-xs font-semibold text-slate-500">Si lo escribes, te enviaremos el detalle de tu solicitud y el recordatorio de tu hora.</p>
+                          </div>
+
+                          {error && <ErrorMessage>{error}</ErrorMessage>}
+
+                          <PrimaryButton color={AMBER} disabled={tieneTratamientos && !aceptaSoloEvaluacion} onClick={() => {
+                            if (correoAviso.trim() && !EMAIL_VALIDO.test(correoAviso.trim())) { setError('Revisa tu correo: debe tener el formato nombre@dominio.cl'); return }
+                            setError('')
+                            void cargarHorarios()
+                          }}>
                             Continuar a elegir horario <ArrowRight size={17} />
                           </PrimaryButton>
                         </div>
@@ -580,11 +605,11 @@ export default function AgendarClient() {
                           creandoNuevo={creandoNuevo}
                           onCancel={() => { setCreandoNuevo(false); setError('') }}
                           onSubmit={() => {
-                            if (!datosNuevoPaciente.nombre.trim() || !datosNuevoPaciente.apellido.trim() || !datosNuevoPaciente.rut.trim() || !datosNuevoPaciente.telefono.trim() || !datosNuevoPaciente.email.trim()) {
-                              setError('Completa nombre, apellido, RUT, teléfono y correo para continuar.')
+                            if (!datosNuevoPaciente.nombre.trim() || !datosNuevoPaciente.apellido.trim() || !datosNuevoPaciente.rut.trim() || !datosNuevoPaciente.telefono.trim()) {
+                              setError('Completa nombre, apellido, RUT y teléfono para continuar.')
                               return
                             }
-                            if (!EMAIL_VALIDO.test(datosNuevoPaciente.email.trim())) {
+                            if (datosNuevoPaciente.email.trim() && !EMAIL_VALIDO.test(datosNuevoPaciente.email.trim())) {
                               setError('Revisa tu correo: debe tener el formato nombre@dominio.cl')
                               return
                             }
@@ -626,7 +651,7 @@ export default function AgendarClient() {
                               type="text"
                               placeholder={esOtroDocumento ? 'Ingresa tu N° de documento' : 'Ingresa tu RUT (ej: 20791085-6)'}
                               value={documento}
-                              onChange={(e) => { setDocumento(e.target.value); setError(''); setPacienteEncontrado(null); setTieneTratamientos(false); setAceptaSoloEvaluacion(false) }}
+                              onChange={(e) => { setDocumento(e.target.value); setError(''); setPacienteEncontrado(null); setTieneTratamientos(false); setAceptaSoloEvaluacion(false); setCorreoAviso('') }}
                               onKeyDown={(e) => e.key === 'Enter' && !buscando && void buscarPaciente()}
                               className="w-full rounded-xl border bg-[#F8FAFC] py-4 pl-11 pr-4 text-sm font-bold text-[#071B3A] outline-none transition focus:border-[#0A9BB8] focus:ring-2 focus:ring-[#0A9BB8]/10"
                               style={{ borderColor: BORDER }}
@@ -782,6 +807,9 @@ export default function AgendarClient() {
                                 : null}
                               Tu cita queda aprobada solo cuando la clínica te la confirme por ese medio.
                             </p>
+                            {((pacienteEncontrado && pacienteEncontrado !== 'no_encontrado' && pacienteEncontrado.id === 'NUEVO' && pacienteEncontrado.email) || (pacienteEncontrado && pacienteEncontrado !== 'no_encontrado' && pacienteEncontrado.id !== 'NUEVO' && correoAviso.trim())) && (
+                              <p className="mt-1 text-slate-600">También te enviamos el detalle a tu correo.</p>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -1082,9 +1110,9 @@ function NewPatientForm({
         <input aria-label="Apellido" type="text" placeholder="Apellido" className={inputClass} value={data.apellido} onChange={(e) => setData({ ...data, apellido: e.target.value })} />
         <input aria-label="RUT o documento" type="text" placeholder="RUT o documento" className={inputClass} value={data.rut} onChange={(e) => setData({ ...data, rut: e.target.value })} />
         <input aria-label="Teléfono" type="tel" placeholder="Teléfono" className={inputClass} value={data.telefono} onChange={(e) => setData({ ...data, telefono: e.target.value })} />
-        <input aria-label="Correo" type="email" inputMode="email" autoComplete="email" placeholder="Correo electrónico" className={`${inputClass} sm:col-span-2`} value={data.email} onChange={(e) => setData({ ...data, email: e.target.value })} />
+        <input aria-label="Correo" type="email" inputMode="email" autoComplete="email" placeholder="Correo electrónico (opcional)" className={`${inputClass} sm:col-span-2`} value={data.email} onChange={(e) => setData({ ...data, email: e.target.value })} />
       </div>
-      <p className="mt-2 text-xs font-semibold text-slate-500">Te enviaremos al correo la confirmación y el recordatorio de tu hora.</p>
+      <p className="mt-2 text-xs font-semibold text-slate-500">El correo es opcional. Si lo escribes, te enviaremos el detalle de tu solicitud y el recordatorio de tu hora.</p>
       <div className="mt-3 flex gap-2">
         {creandoNuevo && (
           <button type="button" onClick={onCancel} className="w-1/3 rounded-xl border bg-white py-3 text-xs font-extrabold uppercase tracking-wide text-slate-400" style={{ borderColor: BORDER }}>

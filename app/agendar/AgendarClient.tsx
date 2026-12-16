@@ -25,6 +25,7 @@ import {
   User,
   Users,
 } from 'lucide-react'
+import { BotonAgendarPorWhatsApp, WHATSAPP_BOT_LABEL, enlaceBot } from '../_components/Marca'
 
 const mainFont = Nunito({ subsets: ['latin'], display: 'swap' })
 const scriptFont = Dancing_Script({ subsets: ['latin'], display: 'swap' })
@@ -481,7 +482,10 @@ export default function AgendarClient() {
                     {cargando ? (
                       <Loading />
                     ) : profesionales.length === 0 ? (
-                      <EmptyState message="No hay profesionales disponibles." />
+                      <EmptyState
+                        message="No hay profesionales disponibles."
+                        whatsapp="Hola, quiero agendar una hora"
+                      />
                     ) : (
                       <div className="mt-5 space-y-2.5">
                         {profesionales.map((profesional, index) => {
@@ -690,7 +694,10 @@ export default function AgendarClient() {
                       {cargando ? (
                         <Loading message="Buscando horas libres..." />
                       ) : diasDisponibles.length === 0 ? (
-                        <EmptyState message="Este profesional no tiene horas disponibles en los próximos 30 días." />
+                        <EmptyState
+                          message="Este profesional no tiene horas disponibles en los próximos 30 días."
+                          whatsapp="Hola, quiero agendar una hora"
+                        />
                       ) : (
                         <div>
                           <p className="text-sm font-black text-[#071B3A]">Días disponibles</p>
@@ -933,7 +940,7 @@ function AvisoInicial({ onAceptar }: { onAceptar: () => void }) {
           </PrimaryButton>
 
           <a
-            href={linkWhatsApp('Hola, soy paciente de la clínica y quiero agendar una hora para continuar mi tratamiento.')}
+            href={enlaceBot('Hola, soy paciente de la clínica y quiero agendar una hora para continuar mi tratamiento.')}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border py-3 text-xs font-extrabold uppercase tracking-[0.08em] transition hover:bg-[#0A9BB8]/5"
@@ -958,8 +965,22 @@ function Loading({ message = 'Cargando...' }: { message?: string }) {
   )
 }
 
-function EmptyState({ message }: { message: string }) {
-  return <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-sm font-bold text-slate-400">{message}</div>
+function EmptyState({ message, whatsapp }: { message: string; whatsapp?: string }) {
+  return (
+    <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-sm font-bold text-slate-400">
+      {message}
+      {/* Cuando el formulario no tiene nada que ofrecer, el paciente se va.
+          El asistente sí puede buscarle otra fecha u otro profesional. */}
+      {whatsapp && (
+        <div className="mx-auto mt-5 max-w-xs">
+          <p className="mb-3 text-[13px] font-bold text-slate-500">
+            ¿Prefieres que te busquemos una hora por WhatsApp?
+          </p>
+          <BotonAgendarPorWhatsApp mensaje={whatsapp} />
+        </div>
+      )}
+    </div>
+  )
 }
 
 // Aviso fijo: la reserva online es solo para evaluación y debe validarse por WhatsApp
@@ -1023,13 +1044,13 @@ function ExistingTreatmentReminder({
             Si agendas aquí para continuar tu tratamiento, al llegar a la clínica tu hora quedará <span style={{ color: MAGENTA }}>anulada</span>.
           </p>
           <a
-            href={linkWhatsApp('Hola, soy paciente de la clínica y quiero agendar una hora para continuar mi tratamiento.')}
+            href={enlaceBot('Hola, soy paciente de la clínica y quiero agendar una hora para continuar mi tratamiento.')}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-2 inline-flex items-center gap-1.5 text-xs font-extrabold underline-offset-4 hover:underline"
             style={{ color: TEAL }}
           >
-            <MessageCircle size={14} /> Agendar mi tratamiento por WhatsApp ({WHATSAPP_CLINICA_LABEL})
+            <MessageCircle size={14} /> Agendar mi tratamiento por WhatsApp ({WHATSAPP_BOT_LABEL})
           </a>
         </div>
       </div>

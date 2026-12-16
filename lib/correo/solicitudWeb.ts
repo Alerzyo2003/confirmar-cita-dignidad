@@ -14,6 +14,8 @@ const CLINICA = {
   mapa: 'https://www.google.com/maps/search/?api=1&query=Av.+Venancia+Leiva+1871,+La+Pintana',
   whatsapp: '+56 9 6646 7641',
   whatsappLink: 'https://wa.me/56966467641',
+  // El asistente que agenda y cambia horas responde solo, en otro numero.
+  botLink: 'https://wa.me/56932715789?text=' + encodeURIComponent('Hola, quiero cambiar mi hora'),
 }
 const C = { navy: '#182945', teal: '#1A9EB2', tealSuave: '#E6F5F7', amarillo: '#F7B932', amarilloSuave: '#FEF6E4', verde: '#6A9532', magenta: '#A3214A', texto: '#26324A', gris: '#6B7488', fondo: '#EEF1F5', borde: '#E3E7EE' }
 const FUENTE = "'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
@@ -54,7 +56,7 @@ export function plantillaSolicitudPendiente(nombre: string, fechaISO: string, ho
         📍 <b>${esc(CLINICA.direccion)}</b><br>
         <a href="${CLINICA.mapa}" target="_blank" style="color:${C.teal};font-weight:700;text-decoration:none">Ver cómo llegar →</a>
       </td></tr></table>
-    <p style="margin:0;text-align:center;font-size:13px;color:${C.gris}">¿Tienes dudas o quieres cambiar la hora? <a href="${CLINICA.whatsappLink}" style="color:${C.teal};font-weight:700;text-decoration:none">Escríbenos por WhatsApp</a></p>`
+    <p style="margin:0;text-align:center;font-size:13px;color:${C.gris}">¿Quieres cambiar la hora? <a href="${CLINICA.botLink}" style="color:${C.teal};font-weight:700;text-decoration:none">Escríbenos por WhatsApp</a></p>`
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Solicitud recibida</title></head>
 <body style="margin:0;padding:0;background:${C.fondo};-webkit-text-size-adjust:100%">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(`${fechaLarga(fechaISO)} a las ${hora} hrs · pendiente de confirmación`)}</div>

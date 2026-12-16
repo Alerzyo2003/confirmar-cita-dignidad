@@ -29,8 +29,10 @@ const BORDER = '#E3EAF2'
 const BRAND_BAR = [GREEN, TEAL, AMBER, MAGENTA]
 const EASE = [0.22, 1, 0.36, 1] as const
 
-const WHATSAPP_CLINICA = '56966467641'
-const WHATSAPP_CLINICA_LABEL = '+56 9 6646 7641'
+// Toda esta pagina es cambiar de hora, que es justo lo que el asistente hace solo.
+// Por eso aqui no aparece el numero de recepcion.
+const WHATSAPP_BOT = '56932715789'
+const WHATSAPP_BOT_LABEL = '+56 9 3271 5789'
 
 type Horario = { hora: string; recomendado: boolean }
 type Dia = { fecha: string; diaNombre: string; diaNumero: number; mes: string; recomendado: boolean; horarios: Horario[] }
@@ -53,9 +55,10 @@ type Vista =
   | { tipo: 'datos'; datos: Respuesta }
   | { tipo: 'exito'; fecha: string; hora: string; profesional: string; duracion: number }
 
-function linkWhatsApp(mensaje: string) {
-  return `https://wa.me/${WHATSAPP_CLINICA}?text=${encodeURIComponent(mensaje)}`
+function linkBot(mensaje: string) {
+  return `https://wa.me/${WHATSAPP_BOT}?text=${encodeURIComponent(mensaje)}`
 }
+
 
 function fechaLarga(fecha: string) {
   const texto = new Date(`${fecha}T12:00:00`).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -331,7 +334,7 @@ function Reagendar({
       )}
 
       <a
-        href={linkWhatsApp(mensajeAyuda)}
+        href={linkBot(mensajeAyuda)}
         target="_blank"
         rel="noopener noreferrer"
         className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border py-3 text-xs font-extrabold transition hover:bg-[#0A9BB8]/5"
@@ -495,13 +498,13 @@ function Firma() {
 function BotonWhatsApp({ mensaje }: { mensaje: string }) {
   return (
     <a
-      href={linkWhatsApp(mensaje)}
+      href={linkBot(mensaje)}
       target="_blank"
       rel="noopener noreferrer"
       className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border py-3 text-xs font-extrabold transition hover:bg-[#0A9BB8]/5"
       style={{ borderColor: `${TEAL}55`, color: TEAL }}
     >
-      <MessageCircle size={16} /> Escríbenos al {WHATSAPP_CLINICA_LABEL}
+      <MessageCircle size={16} /> Escríbenos al {WHATSAPP_BOT_LABEL}
     </a>
   )
 }

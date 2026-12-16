@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, CalendarCheck2, CalendarDays, Clock, MapPin, MessageCircle, Phone } from 'lucide-react'
-import { AMBER, DIRECCION, Encabezado, FondoClinica, MAPA_URL, PieClinica, TEAL, Tarjeta, WHATSAPP_CLINICA, WHATSAPP_CLINICA_LABEL, enlaceWhatsApp } from './_components/Marca'
+import { ArrowRight, CalendarCheck2, CalendarDays, Clock, MapPin, Phone } from 'lucide-react'
+import { AMBER, BotonAgendarPorWhatsApp, DIRECCION, Encabezado, FondoClinica, MAPA_URL, PieClinica, TEAL, Tarjeta, WHATSAPP_CLINICA, WHATSAPP_CLINICA_LABEL } from './_components/Marca'
 import { fuenteMarca } from './_components/fuente'
 
 export const metadata: Metadata = {
@@ -37,14 +37,17 @@ export default function Inicio() {
             <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#0A9BB8]" />
           </Link>
 
-          <a
-            href={enlaceWhatsApp('Hola, quiero agendar una hora en Clínica Dignidad')}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 flex items-center justify-center gap-2 rounded-[18px] bg-[#25D366] px-5 py-3.5 text-[14px] font-black text-white shadow-[0_12px_28px_-18px_rgba(37,211,102,0.9)] transition hover:brightness-95"
-          >
-            <MessageCircle className="h-5 w-5" /> Prefiero escribir por WhatsApp
-          </a>
+          {/* Va al asistente, que agenda solo a cualquier hora. Antes este
+              botón apuntaba al número de recepción: decía "quiero agendar" y
+              el paciente terminaba esperando a que alguien le contestara. */}
+          <BotonAgendarPorWhatsApp
+            mensaje="Hola, quiero agendar una hora"
+            texto="Prefiero agendar por WhatsApp"
+            className="mt-3 shadow-[0_12px_28px_-18px_rgba(37,211,102,0.9)]"
+          />
+          <p className="mt-2 text-center text-[11.5px] font-semibold text-slate-500">
+            Te responde al instante. Es nuevo y puede equivocarse: si algo no calza, te atiende una persona del equipo.
+          </p>
 
           <div className="mt-5 rounded-[20px] border border-[#E3EAF2] bg-white p-4">
             <p className="text-[13px] font-black text-[#071B3A]">¿Ya tienes una hora?</p>

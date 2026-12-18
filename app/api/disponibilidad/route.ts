@@ -35,7 +35,7 @@ export async function GET(req: Request) {
       .select('inicio, fin, estado, estado_confirmacion, motivo')
       .eq('profesional_id', userId)
       .gte('inicio', ahora.fecha)
-      .neq('estado', 'cancelada')
+      .not('estado', 'in', '(cancelada,no_asiste)') // "No asistió" libera la hora
 
     const { data: bloqueos } = await supabaseAdmin
       .from('bloqueos_agenda')

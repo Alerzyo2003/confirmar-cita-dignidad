@@ -140,7 +140,7 @@ async function todasLasCitas(columna: 'profesional_id' | 'paciente_id', id: stri
       .select('id, inicio, fin')
       .eq(columna, id)
       .neq('id', excluirId)
-      .neq('estado', 'cancelada')
+      .not('estado', 'in', '(cancelada,no_asiste)') // "No asistió" libera la hora
       .gte('inicio', `${desde}T00:00:00`)
       .lte('inicio', `${hasta}T23:59:59`)
       .order('id')

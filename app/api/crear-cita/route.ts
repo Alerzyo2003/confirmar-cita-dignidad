@@ -64,12 +64,11 @@ export async function POST(req: Request) {
       finalPacienteId = pData.id as string;
     }
 
-    // Si escribió un correo y su ficha no tenía uno, se guarda (nunca se reemplaza uno existente)
+    // El correo que escribe alguien con ficha NO se guarda en ella: podría ser otra persona usando su RUT.
+    // Queda en la cita (correo_web) y pasa a la ficha solo cuando recepción aprueba la hora en AureoDent.
     const { data: ficha } = await supabaseAdmin.from('pacientes').select('nombre, email').eq('id', finalPacienteId).maybeSingle()
     const emailFicha = String(ficha?.email || '').trim().toLowerCase()
-    if (emailIngresado && !EMAIL_VALIDO.test(emailFicha)) {
-      await supabaseAdmin.from('pacientes').update({ email: emailIngresado }).eq('id', finalPacienteId)
-    }
+    const correoWeb = existente && emailIngresado && emailIngresado !== emailFicha ? emailIngresado : null
     const emailAviso = emailIngresado || (EMAIL_VALIDO.test(emailFicha) ? emailFicha : '')
 
     // 2. Armar la hora de inicio exacta
@@ -91,7 +90,8 @@ export async function POST(req: Request) {
         fin: finTimestamp,
         motivo: 'Evaluación (Agendamiento Online)',
         estado: 'programada',
-        estado_confirmacion: 'pendiente' 
+        estado_confirmacion: 'pendiente',
+        correo_web: correoWeb
       })
       .select('id')
       .single()

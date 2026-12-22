@@ -4,7 +4,7 @@ import { ArrowLeft, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { fuenteMarca } from '../_components/fuente'
 import { DIRECCION, Encabezado, FondoClinica, Tarjeta, WHATSAPP_CLINICA_LABEL, enlaceWhatsApp } from '../_components/Marca'
-import { FECHA_PRIVACIDAD, VERSION_PRIVACIDAD } from '@/lib/privacidad'
+import { CORREO_PRIVACIDAD, FECHA_PRIVACIDAD, VERSION_PRIVACIDAD } from '@/lib/privacidad'
 
 export const metadata: Metadata = {
   title: 'Aviso de privacidad · Clínica Dignidad',
@@ -28,7 +28,7 @@ export default function PrivacidadPage() {
           <Encabezado titulo="Aviso de privacidad" bajada="Qué datos pedimos, para qué los usamos y qué puedes pedirnos." icono={<ShieldCheck className="h-6 w-6 text-[#FDB92B]" />} />
 
           <Bloque titulo="Quién es responsable de tus datos">
-            <p>Centro Médico y Dental Dignidad SpA (Clínica Dignidad), {DIRECCION}. WhatsApp {WHATSAPP_CLINICA_LABEL}.</p>
+            <p>Centro Médico y Dental Dignidad SpA (Clínica Dignidad), {DIRECCION}. RUT 77.562.529-5. WhatsApp {WHATSAPP_CLINICA_LABEL}, correo {CORREO_PRIVACIDAD}.</p>
           </Bloque>
 
           <Bloque titulo="Qué datos pedimos">
@@ -54,7 +54,7 @@ export default function PrivacidadPage() {
           </Bloque>
 
           <Bloque titulo="Medición de visitas">
-            <p>Esta página usa el píxel de Meta (Facebook) para medir visitas. Meta recibe la dirección de la página que abres y datos técnicos de tu navegador.</p>
+            <p>Esta página usa el píxel de Meta (Facebook) para medir visitas. Meta recibe la dirección de la página que abres y datos técnicos de tu navegador. Las páginas para confirmar o cambiar tu hora no lo usan.</p>
           </Bloque>
 
           <Bloque titulo="Cuánto tiempo los guardamos">
@@ -64,7 +64,7 @@ export default function PrivacidadPage() {
           <Bloque titulo="Tus derechos">
             <p>Puedes pedir, sin costo, saber qué datos tenemos, corregirlos, y eliminarlos o bloquearlos cuando la ley lo permite. También puedes pedir que dejemos de escribirte por un medio.</p>
             <p>
-              Escríbenos por <a href={enlaceWhatsApp('Hola, quiero hacer una solicitud sobre mis datos personales')} target="_blank" rel="noopener noreferrer" className="font-extrabold text-[#0A9BB8] underline underline-offset-2">WhatsApp</a> o acércate a recepción con tu documento de identidad. Te pediremos acreditar quién eres antes de entregar información.
+              Escríbenos por <a href={enlaceWhatsApp('Hola, quiero hacer una solicitud sobre mis datos personales')} target="_blank" rel="noopener noreferrer" className="font-extrabold text-[#0A9BB8] underline underline-offset-2">WhatsApp</a>, a <a href={`mailto:${CORREO_PRIVACIDAD}`} className="font-extrabold text-[#0A9BB8] underline underline-offset-2">{CORREO_PRIVACIDAD}</a>, o acércate a recepción con tu documento de identidad. Te pediremos acreditar quién eres antes de entregar información.
             </p>
           </Bloque>
 

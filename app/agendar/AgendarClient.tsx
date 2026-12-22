@@ -65,7 +65,8 @@ type Especialidad = { id: string; nombre: string; cantidadProfesionales: number 
 type Profesional = { id: string; user_id: string; nombre: string; apellido: string; especialidades: string[] }
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-type Paciente = { id: string; nombre: string; apellido: string; rut: string; telefono: string | null; email?: string; activo: boolean; motivo_deshabilitado: string | null }
+// Con ficha, el servidor solo entrega un nombre parcial ("Ana P."): cualquiera podría escribir el RUT de otra persona
+type Paciente = { esNuevo: boolean; nombre: string; apellido: string; rut: string; telefono: string | null; email?: string }
 type DiaDisponible = { fecha: string; diaNombre: string; diaNumero: number; slots: string[] }
 type Paso = 'inicio' | 'especialidades' | 'profesionalesPorEspecialidad' | 'profesionales' | 'documento' | 'fecha_hora' | 'exito'
 
@@ -145,7 +146,6 @@ export default function AgendarClient() {
   const [documento, setDocumento] = useState('')
   const [buscando, setBuscando] = useState(false)
   const [pacienteEncontrado, setPacienteEncontrado] = useState<Paciente | null | 'no_encontrado'>(null)
-  const [tieneTratamientos, setTieneTratamientos] = useState(false)
   const [aceptaSoloEvaluacion, setAceptaSoloEvaluacion] = useState(false)
   const [aceptaPrivacidad, setAceptaPrivacidad] = useState(false)
 
@@ -225,7 +225,6 @@ export default function AgendarClient() {
     if (!documento.trim()) return setError('Ingresa tu documento')
     if (!aceptaPrivacidad) return setError(FALTA_PRIVACIDAD)
     setBuscando(true)
-    setTieneTratamientos(false)
     setAceptaSoloEvaluacion(false)
     try {
       const res = await fetch('/api/buscar-paciente', {
@@ -239,11 +238,10 @@ export default function AgendarClient() {
         setPacienteEncontrado('no_encontrado')
         setDatosNuevoPaciente((prev) => ({ ...prev, rut: documento }))
       } else if (!data.paciente.activo) {
-        setError(data.paciente.motivo_deshabilitado || 'Contacta a la clínica para habilitar tu cuenta.')
+        setError('No pudimos continuar en línea. Escríbenos por WhatsApp y te ayudamos a agendar.')
         setPacienteEncontrado(null)
       } else {
-        setPacienteEncontrado(data.paciente)
-        setTieneTratamientos(Boolean(data.tieneTratamientos))
+        setPacienteEncontrado({ esNuevo: false, nombre: data.paciente.nombre, apellido: '', rut: documento.trim(), telefono: null })
       }
     } catch (err: any) {
       setError(err.message || 'Ocurrió un error al buscar tu ficha.')
@@ -280,14 +278,14 @@ export default function AgendarClient() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          pacienteId: pacienteEncontrado.id === 'NUEVO' ? null : pacienteEncontrado.id,
-          pacienteNuevo: pacienteEncontrado.id === 'NUEVO' ? pacienteEncontrado : null,
+          documento: pacienteEncontrado.rut,
+          pacienteNuevo: pacienteEncontrado.esNuevo ? pacienteEncontrado : null,
           profesionalId: profesionalSeleccionado.user_id,
           fecha: diaSeleccionado.fecha,
           hora: horaSeleccionada,
           esOtroDocumento,
           aceptaPrivacidad,
-          email: pacienteEncontrado.id === 'NUEVO' ? (pacienteEncontrado.email || '') : correoAviso.trim().toLowerCase(),
+          email: pacienteEncontrado.esNuevo ? (pacienteEncontrado.email || '') : correoAviso.trim().toLowerCase(),
         }),
       })
       if (!res.ok) {
@@ -307,7 +305,6 @@ export default function AgendarClient() {
     if (paso === 'fecha_hora') setPaso('documento')
     else if (paso === 'documento') {
       setPacienteEncontrado(null)
-      setTieneTratamientos(false)
       setAceptaSoloEvaluacion(false)
       setCreandoNuevo(false)
       setPaso(especialidadSeleccionada ? 'profesionalesPorEspecialidad' : 'profesionales')
@@ -570,15 +567,11 @@ export default function AgendarClient() {
                             </div>
                           </div>
 
-                          {tieneTratamientos ? (
-                            <ExistingTreatmentReminder
-                              nombre={pacienteEncontrado.nombre}
-                              acepta={aceptaSoloEvaluacion}
-                              onChange={setAceptaSoloEvaluacion}
-                            />
-                          ) : (
-                            <EvaluationNotice compact />
-                          )}
+                          <ExistingTreatmentReminder
+                            nombre={pacienteEncontrado.nombre}
+                            acepta={aceptaSoloEvaluacion}
+                            onChange={setAceptaSoloEvaluacion}
+                          />
 
                           <div>
                             <label htmlFor="correo-aviso" className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">Tu correo (opcional)</label>
@@ -598,7 +591,7 @@ export default function AgendarClient() {
 
                           {error && <ErrorMessage>{error}</ErrorMessage>}
 
-                          <PrimaryButton color={AMBER} disabled={tieneTratamientos && !aceptaSoloEvaluacion} onClick={() => {
+                          <PrimaryButton color={AMBER} disabled={!aceptaSoloEvaluacion} onClick={() => {
                             if (correoAviso.trim() && !EMAIL_VALIDO.test(correoAviso.trim())) { setError('Revisa tu correo: debe tener el formato nombre@dominio.cl'); return }
                             setError('')
                             void cargarHorarios()
@@ -624,14 +617,12 @@ export default function AgendarClient() {
                             }
                             setError('')
                             setPacienteEncontrado({
-                              id: 'NUEVO',
+                              esNuevo: true,
                               nombre: datosNuevoPaciente.nombre,
                               apellido: datosNuevoPaciente.apellido,
                               rut: datosNuevoPaciente.rut,
                               telefono: datosNuevoPaciente.telefono,
                               email: datosNuevoPaciente.email.trim().toLowerCase(),
-                              activo: true,
-                              motivo_deshabilitado: null,
                             })
                             void cargarHorarios()
                           }}
@@ -660,7 +651,7 @@ export default function AgendarClient() {
                               type="text"
                               placeholder={esOtroDocumento ? 'Ingresa tu N° de documento' : 'Ingresa tu RUT (ej: 20791085-6)'}
                               value={documento}
-                              onChange={(e) => { setDocumento(e.target.value); setError(''); setPacienteEncontrado(null); setTieneTratamientos(false); setAceptaSoloEvaluacion(false); setCorreoAviso('') }}
+                              onChange={(e) => { setDocumento(e.target.value); setError(''); setPacienteEncontrado(null); setAceptaSoloEvaluacion(false); setCorreoAviso('') }}
                               onKeyDown={(e) => e.key === 'Enter' && !buscando && void buscarPaciente()}
                               className="w-full rounded-xl border bg-[#F8FAFC] py-4 pl-11 pr-4 text-sm font-bold text-[#071B3A] outline-none transition focus:border-[#0A9BB8] focus:ring-2 focus:ring-[#0A9BB8]/10"
                               style={{ borderColor: BORDER }}
@@ -831,10 +822,10 @@ export default function AgendarClient() {
                             <p className="mt-1 text-slate-600">
                               {pacienteEncontrado && pacienteEncontrado !== 'no_encontrado' && pacienteEncontrado.telefono
                                 ? <>Te escribiremos al <b>{pacienteEncontrado.telefono}</b>. </>
-                                : null}
+                                : <>Te escribiremos al teléfono que tenemos en tu ficha. </>}
                               Tu cita queda aprobada solo cuando la clínica te la confirme por ese medio.
                             </p>
-                            {((pacienteEncontrado && pacienteEncontrado !== 'no_encontrado' && pacienteEncontrado.id === 'NUEVO' && pacienteEncontrado.email) || (pacienteEncontrado && pacienteEncontrado !== 'no_encontrado' && pacienteEncontrado.id !== 'NUEVO' && correoAviso.trim())) && (
+                            {((pacienteEncontrado && pacienteEncontrado !== 'no_encontrado' && pacienteEncontrado.esNuevo && pacienteEncontrado.email) || (pacienteEncontrado && pacienteEncontrado !== 'no_encontrado' && !pacienteEncontrado.esNuevo && correoAviso.trim())) && (
                               <p className="mt-1 text-slate-600">También te enviamos el detalle a tu correo.</p>
                             )}
                           </div>
@@ -1033,7 +1024,8 @@ function EvaluationNotice({ compact = false }: { compact?: boolean }) {
   )
 }
 
-// Recordatorio para pacientes que ya tienen tratamientos: deben aceptar que es solo evaluación
+// Recordatorio para pacientes con ficha: deben aceptar que es solo evaluación.
+// Se muestra a todos por igual: decir quién tiene tratamientos revelaría un dato de salud a quien escriba un RUT ajeno.
 function ExistingTreatmentReminder({
   nombre,
   acepta,
@@ -1055,7 +1047,7 @@ function ExistingTreatmentReminder({
             {nombreBonito ? `${nombreBonito}, recuerda:` : 'Recuerda:'} esta hora es solo para evaluación
           </p>
           <p className="mt-1 text-slate-600">
-            Vemos que ya tienes tratamientos con nosotros. Por aquí solo puedes agendar una <b>evaluación de {DURACION_EVALUACION_MIN} minutos</b>; en esta hora <b>no se continúan ni realizan tratamientos</b>.
+            Si ya estás en tratamiento con nosotros, por aquí solo puedes agendar una <b>evaluación de {DURACION_EVALUACION_MIN} minutos</b>; en esta hora <b>no se continúan ni realizan tratamientos</b>.
           </p>
           <p className="mt-1 text-slate-600">
             Si quieres una hora para seguir tu tratamiento, escríbenos por WhatsApp.

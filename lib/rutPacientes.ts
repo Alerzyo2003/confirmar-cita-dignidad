@@ -28,3 +28,11 @@ export async function buscarPacientePorRut<T = any>(supabase: SupabaseClient, va
   const iguales = (data || []).filter((p: any) => limpiarRut(p.rut) === limpio)
   return (iguales[0] as T) || null
 }
+
+// Igual que la anterior, pero también para extranjeros u otros documentos (esos se comparan tal cual)
+export async function buscarPacientePorDocumento<T = unknown>(supabase: SupabaseClient, valor: string, esOtroDocumento: boolean, columnas: string): Promise<T | null> {
+  if (!esOtroDocumento) return buscarPacientePorRut<T>(supabase, rutParaGuardar(valor.trim()), columnas)
+  const { data, error } = await supabase.from('pacientes').select(columnas).eq('rut', valor.trim()).order('created_at', { ascending: true }).limit(1)
+  if (error) throw error
+  return (data?.[0] as T) || null
+}

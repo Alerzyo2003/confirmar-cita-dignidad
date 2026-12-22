@@ -1,6 +1,7 @@
 import { NextResponse, after } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { buscarPacientePorRut, rutParaGuardar } from '@/lib/rutPacientes'
+import { buscarPacientePorDocumento, rutParaGuardar } from '@/lib/rutPacientes'
+import { DEMASIADOS_INTENTOS, dentroDelLimite } from '@/lib/limiteIntentos'
 import { EMAIL_VALIDO, enviarAvisoSolicitudPendiente } from '@/lib/correo/solicitudWeb'
 import { VERSION_PRIVACIDAD } from '@/lib/privacidad'
 
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     )
 
-    const { pacienteId, pacienteNuevo, profesionalId, fecha, hora, esOtroDocumento, email, aceptaPrivacidad } = await req.json()
+    const { documento, pacienteNuevo, profesionalId, fecha, hora, esOtroDocumento, email, aceptaPrivacidad } = await req.json()
 
     if (aceptaPrivacidad !== true) {
       return NextResponse.json({ error: 'Para agendar debes aceptar el aviso de privacidad. Recarga la página e intenta de nuevo.' }, { status: 400 })
@@ -26,42 +27,41 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Revisa tu correo: debe tener el formato nombre@dominio.cl' }, { status: 400 })
     }
 
-    // Verificamos que envíen al menos un ID existente o los datos del paciente nuevo
-    if ((!pacienteId && !pacienteNuevo) || !profesionalId || !fecha || !hora) {
-      return NextResponse.json({ error: 'Faltan datos obligatorios' }, { status: 400 })
+    // El paciente se identifica con su documento; la página nunca recibe el id de una ficha
+    const docIngresado = String(pacienteNuevo?.rut ?? documento ?? '').trim()
+    if (!docIngresado || !profesionalId || !fecha || !hora) {
+      return NextResponse.json({ error: 'Faltan datos obligatorios. Recarga la página e intenta de nuevo.' }, { status: 400 })
+    }
+    if (!(await dentroDelLimite(supabaseAdmin, req, 'agendar', [{ max: 10, segundos: 3600 }]))) {
+      return NextResponse.json({ error: DEMASIADOS_INTENTOS }, { status: 429 })
     }
 
-    let finalPacienteId = pacienteId;
+    const existente = await buscarPacientePorDocumento<{ id: string; activo: boolean | null }>(supabaseAdmin, docIngresado, !!esOtroDocumento, 'id, activo')
+    if (existente?.activo === false) {
+      return NextResponse.json({ error: 'No pudimos agendar en línea. Escríbenos por WhatsApp y te ayudamos.' }, { status: 403 })
+    }
+    let finalPacienteId = existente?.id
 
-    // 🛑 1. SI ES PACIENTE NUEVO, LO CREAMOS PRIMERO
-    if (!finalPacienteId && pacienteNuevo) {
-       const rutFinal = esOtroDocumento ? pacienteNuevo.rut.trim() : rutParaGuardar(pacienteNuevo.rut.trim());
+    // Paciente nuevo: se crea su ficha
+    if (!finalPacienteId) {
+      if (!pacienteNuevo) {
+        return NextResponse.json({ error: 'No encontramos tu ficha. Recarga la página e intenta de nuevo.' }, { status: 400 })
+      }
+      const { data: pData, error: pError } = await supabaseAdmin.from('pacientes').insert([{
+        nombre: pacienteNuevo.nombre.toUpperCase().trim(),
+        apellido: pacienteNuevo.apellido.toUpperCase().trim(),
+        rut: esOtroDocumento ? docIngresado : rutParaGuardar(docIngresado),
+        telefono: pacienteNuevo.telefono,
+        email: emailIngresado || null,
+        extranjero: esOtroDocumento,
+        activo: true
+      }]).select('id').single();
 
-       // Buscar si el paciente ya existe, aunque su RUT esté guardado con o sin puntos/guion
-       const pacienteExistente = esOtroDocumento
-         ? (await supabaseAdmin.from('pacientes').select('id').eq('rut', rutFinal).maybeSingle()).data
-         : await buscarPacientePorRut<{ id: string }>(supabaseAdmin, rutFinal, 'id');
-
-       if (pacienteExistente) {
-           finalPacienteId = pacienteExistente.id;
-       } else {
-           // Insertar paciente nuevo usando Service Role para ignorar RLS
-           const { data: pData, error: pError } = await supabaseAdmin.from('pacientes').insert([{
-               nombre: pacienteNuevo.nombre.toUpperCase().trim(),
-               apellido: pacienteNuevo.apellido.toUpperCase().trim(),
-               rut: rutFinal,
-               telefono: pacienteNuevo.telefono,
-               email: emailIngresado || null,
-               extranjero: esOtroDocumento,
-               activo: true
-           }]).select('id').single();
-
-           if (pError) {
-              console.error("Error BD al insertar paciente:", pError);
-              throw new Error("No se pudo registrar al paciente en la base de datos.");
-           }
-           finalPacienteId = pData.id;
-       }
+      if (pError) {
+        console.error("Error BD al insertar paciente:", pError);
+        throw new Error("No se pudo registrar al paciente en la base de datos.");
+      }
+      finalPacienteId = pData.id as string;
     }
 
     // Si escribió un correo y su ficha no tenía uno, se guarda (nunca se reemplaza uno existente)
@@ -93,7 +93,7 @@ export async function POST(req: Request) {
         estado: 'programada',
         estado_confirmacion: 'pendiente' 
       })
-      .select()
+      .select('id')
       .single()
 
     if (error) {
@@ -122,7 +122,8 @@ export async function POST(req: Request) {
       }))
     }
 
-    return NextResponse.json({ success: true, cita: data, correo: emailAviso ? true : false })
+    // No se devuelve la cita: traía el enlace personal para confirmarla
+    return NextResponse.json({ success: true, correo: emailAviso ? true : false })
 
   } catch (error: any) {
     console.error("Error al agendar:", error)

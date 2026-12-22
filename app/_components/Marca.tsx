@@ -103,6 +103,8 @@ export function PieClinica() {
   return (
     <p className="mt-5 text-center text-[11px] font-semibold text-slate-400">
       Centro Médico y Dental Dignidad SpA · Que sonreír sea costumbre
+      <br />
+      <a href="/privacidad" className="underline underline-offset-2 hover:text-[#0A9BB8]">Aviso de privacidad</a>
     </p>
   )
 }

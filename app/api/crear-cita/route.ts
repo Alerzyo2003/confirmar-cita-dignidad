@@ -2,6 +2,7 @@ import { NextResponse, after } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { buscarPacientePorRut, rutParaGuardar } from '@/lib/rutPacientes'
 import { EMAIL_VALIDO, enviarAvisoSolicitudPendiente } from '@/lib/correo/solicitudWeb'
+import { VERSION_PRIVACIDAD } from '@/lib/privacidad'
 
 export const maxDuration = 60
 
@@ -13,7 +14,11 @@ export async function POST(req: Request) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     )
 
-    const { pacienteId, pacienteNuevo, profesionalId, fecha, hora, esOtroDocumento, email } = await req.json()
+    const { pacienteId, pacienteNuevo, profesionalId, fecha, hora, esOtroDocumento, email, aceptaPrivacidad } = await req.json()
+
+    if (aceptaPrivacidad !== true) {
+      return NextResponse.json({ error: 'Para agendar debes aceptar el aviso de privacidad. Recarga la página e intenta de nuevo.' }, { status: 400 })
+    }
 
     // Correo opcional: si viene, debe tener formato válido
     const emailIngresado = String(email ?? pacienteNuevo?.email ?? '').trim().toLowerCase()
@@ -95,6 +100,19 @@ export async function POST(req: Request) {
         console.error("Error BD al insertar cita:", error);
         throw new Error("Ocurrió un error al intentar crear la cita en la agenda.");
     }
+
+    // Respaldo de que aceptó el aviso de privacidad, y qué versión (si falla, no afecta la reserva)
+    after(async () => {
+      const { error: errAceptacion } = await supabaseAdmin.from('auditoria_clinica').insert({
+        accion: 'ACEPTA / AVISO DE PRIVACIDAD',
+        tabla: 'citas',
+        detalles: `Aceptó el aviso de privacidad (versión ${VERSION_PRIVACIDAD}) al solicitar una hora en la agenda online.`,
+        paciente_id: finalPacienteId,
+        registro_afectado_id: data.id,
+        nombre_usuario: 'Paciente (agenda online)',
+      })
+      if (errAceptacion) console.error('No se registró la aceptación de privacidad:', errAceptacion.message)
+    })
 
     // Aviso por correo "pendiente de confirmación" (después de responder, no retrasa al paciente)
     if (emailAviso) {

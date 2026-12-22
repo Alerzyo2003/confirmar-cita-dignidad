@@ -55,6 +55,8 @@ const WHATSAPP_CLINICA_LABEL = '+56 9 6646 7641'
 const TEXTO_ANULACION =
   'Si agendas esta hora para algo que no es una evaluación (por ejemplo, continuar un tratamiento), al llegar a la clínica tu hora quedará anulada.'
 
+const FALTA_PRIVACIDAD = 'Para continuar, marca que leíste el aviso de privacidad.'
+
 function linkWhatsApp(mensaje: string) {
   return `https://wa.me/${WHATSAPP_CLINICA}?text=${encodeURIComponent(mensaje)}`
 }
@@ -145,6 +147,7 @@ export default function AgendarClient() {
   const [pacienteEncontrado, setPacienteEncontrado] = useState<Paciente | null | 'no_encontrado'>(null)
   const [tieneTratamientos, setTieneTratamientos] = useState(false)
   const [aceptaSoloEvaluacion, setAceptaSoloEvaluacion] = useState(false)
+  const [aceptaPrivacidad, setAceptaPrivacidad] = useState(false)
 
   const [creandoNuevo, setCreandoNuevo] = useState(false)
   const [datosNuevoPaciente, setDatosNuevoPaciente] = useState({ nombre: '', apellido: '', rut: '', telefono: '', email: '' })
@@ -220,6 +223,7 @@ export default function AgendarClient() {
   const buscarPaciente = async () => {
     setError('')
     if (!documento.trim()) return setError('Ingresa tu documento')
+    if (!aceptaPrivacidad) return setError(FALTA_PRIVACIDAD)
     setBuscando(true)
     setTieneTratamientos(false)
     setAceptaSoloEvaluacion(false)
@@ -282,6 +286,7 @@ export default function AgendarClient() {
           fecha: diaSeleccionado.fecha,
           hora: horaSeleccionada,
           esOtroDocumento,
+          aceptaPrivacidad,
           email: pacienteEncontrado.id === 'NUEVO' ? (pacienteEncontrado.email || '') : correoAviso.trim().toLowerCase(),
         }),
       })
@@ -662,6 +667,18 @@ export default function AgendarClient() {
                             />
                           </div>
 
+                          <label className="flex cursor-pointer items-start gap-3 text-[13px] font-semibold leading-relaxed text-slate-600">
+                            <input
+                              type="checkbox"
+                              checked={aceptaPrivacidad}
+                              onChange={(e) => { setAceptaPrivacidad(e.target.checked); setError('') }}
+                              className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[#0A9BB8]"
+                            />
+                            <span>
+                              Leí el <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="font-extrabold text-[#0A9BB8] underline underline-offset-2">aviso de privacidad</a> y acepto que la clínica use mis datos para gestionar mi hora y mi atención.
+                            </span>
+                          </label>
+
                           {error && <ErrorMessage>{error}</ErrorMessage>}
 
                           <PrimaryButton color={TEAL} disabled={buscando || !documento.trim()} onClick={buscarPaciente}>
@@ -672,7 +689,10 @@ export default function AgendarClient() {
                           <div className="pt-1 text-center">
                             <button
                               type="button"
-                              onClick={() => { setCreandoNuevo(true); setDatosNuevoPaciente((prev) => ({ ...prev, rut: documento })); setError('') }}
+                              onClick={() => {
+                                if (!aceptaPrivacidad) { setError(FALTA_PRIVACIDAD); return }
+                                setCreandoNuevo(true); setDatosNuevoPaciente((prev) => ({ ...prev, rut: documento })); setError('')
+                              }}
                               className="text-xs font-extrabold text-[#0A9BB8] underline-offset-4 hover:underline"
                             >
                               ¿No tienes ficha? Crea una nueva aquí

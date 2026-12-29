@@ -7,6 +7,8 @@ import { VERSION_PRIVACIDAD } from '@/lib/privacidad'
 
 export const maxDuration = 60
 
+// Estados en que una cita futura sigue en pie (cancelada o "no asistió" permiten volver a pedir la hora)
+const ESTADOS_VIGENTES = ['programada', 'confirmado_tel', 'reprogramada', 'en_espera']
 
 export async function POST(req: Request) {
   try {
@@ -79,6 +81,43 @@ export async function POST(req: Request) {
     const finDate = new Date(0, 0, 0, h, m + 15)
     const finHora = `${String(finDate.getHours()).padStart(2, '0')}:${String(finDate.getMinutes()).padStart(2, '0')}:00`
     const finTimestamp = `${fecha}T${finHora}`
+
+    // Las solicitudes pendientes no ocupan la hora (la página la sigue ofreciendo), así que el paciente puede
+    // volver a pedir la misma. Si ya la tiene, se responde igual que siempre pero no se crea otra cita.
+    if (existente) {
+      const { data: iguales, error: errIguales } = await supabaseAdmin
+        .from('citas')
+        .select('id, estado_confirmacion, correo_web')
+        .eq('paciente_id', finalPacienteId)
+        .eq('profesional_id', profesionalId)
+        .eq('inicio', inicioTimestamp)
+        .in('estado', ESTADOS_VIGENTES)
+        .order('created_at')
+        .limit(1)
+      if (errIguales) console.error('No se pudo revisar si la cita ya existía:', errIguales.message)
+      const yaPedida = iguales?.[0]
+      if (yaPedida) {
+        if (yaPedida.estado_confirmacion === 'pendiente') {
+          // Si ahora sí escribió su correo, se guarda en la solicitud que ya estaba
+          if (correoWeb && !yaPedida.correo_web) {
+            const { error: errCorreo } = await supabaseAdmin.from('citas').update({ correo_web: correoWeb }).eq('id', yaPedida.id).is('correo_web', null)
+            if (errCorreo) console.error('No se guardó el correo en la solicitud existente:', errCorreo.message)
+          }
+          if (emailIngresado) {
+            after(async () => {
+              const { data: enviados } = await supabaseAdmin.from('correos_enviados').select('id')
+                .eq('cita_id', yaPedida.id).eq('para', emailIngresado).eq('tipo', 'solicitud_web').eq('estado', 'enviado').limit(1)
+              if (enviados?.length) return
+              await enviarAvisoSolicitudPendiente({
+                citaId: yaPedida.id, pacienteId: finalPacienteId, email: emailIngresado,
+                nombre: ficha?.nombre || '', fecha, hora, profesionalId,
+              })
+            })
+          }
+        }
+        return NextResponse.json({ success: true, correo: emailAviso ? true : false })
+      }
+    }
 
     // 4. Insertar la cita asignada al paciente final (nuevo o existente)
     const { data, error } = await supabaseAdmin

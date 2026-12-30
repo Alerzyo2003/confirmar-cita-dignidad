@@ -301,7 +301,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
         {esInfo ? (
           <div className="relative px-5 py-6 sm:px-7 sm:py-7">
             <Logos />
-            <div className="mt-5 grid items-center gap-5 lg:grid-cols-[1.4fr_0.8fr]">
+            <div className="mt-5 grid items-center gap-5 lg:grid-cols-[1.2fr_0.85fr_0.8fr]">
               <div>
                 <span className="inline-block rounded-full px-3.5 py-1 text-[12px] font-black text-[#071B3A]" style={{ backgroundColor: LIMA }}>
                   Fonasa
@@ -314,6 +314,25 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                 >
                   Salva tu diente, <b className="text-white">alivia el dolor</b> y evita su extracción.
                 </p>
+              </div>
+
+              <div className="order-last flex justify-center lg:order-none">
+                <div className="relative">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 scale-125 rounded-full blur-2xl"
+                    style={{ background: 'radial-gradient(circle, rgba(10,155,184,0.38) 0%, rgba(7,27,58,0) 70%)' }}
+                  />
+                  <Image
+                    src="/diente-endodoncia.webp"
+                    alt=""
+                    aria-hidden="true"
+                    width={700}
+                    height={701}
+                    priority
+                    className="h-auto w-[185px] drop-shadow-[0_18px_30px_rgba(0,0,0,0.35)] sm:w-[225px]"
+                  />
+                </div>
               </div>
 
               <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1">

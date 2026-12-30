@@ -7,7 +7,20 @@ import { esProfesionalPublico } from '@/lib/profesionalesOcultos'
 // el paciente llega desde un anuncio y ve la lista de inmediato, sin esperar un fetch.
 // La disponibilidad sí se pide después, porque cambia a cada rato.
 
-export type Endodoncista = { id: string; user_id: string; nombre: string; apellido: string }
+export type Endodoncista = { id: string; user_id: string; nombre: string; apellido: string; foto: string | null }
+
+// Las fotos vienen del repositorio de la web de la clínica (public/equipo).
+// Se asocian por apellido porque los nombres en la ficha vienen en mayúsculas,
+// con espacios de más y a veces con el segundo nombre incluido.
+const FOTOS: { contiene: string; foto: string }[] = [
+  { contiene: 'alvarez', foto: '/equipo/natalia-alvarez.webp' },
+  { contiene: 'urbina', foto: '/equipo/antonia-urbina.webp' },
+]
+
+const fotoDe = (nombre: string, apellido: string) => {
+  const completo = sinTildes(`${nombre} ${apellido}`)
+  return FOTOS.find((f) => completo.includes(f.contiene))?.foto ?? null
+}
 
 type FilaProfesional = {
   id: string
@@ -58,5 +71,11 @@ async function consultarEndodoncistas(): Promise<Endodoncista[]> {
       return especialidadesExtraDe(p.nombre, p.apellido, catalogo).some((e) => e.id === endodoncia.id)
     })
     .filter(esProfesionalPublico)
-    .map((p) => ({ id: p.id, user_id: p.user_id, nombre: p.nombre, apellido: p.apellido }))
+    .map((p) => ({
+      id: p.id,
+      user_id: p.user_id,
+      nombre: p.nombre,
+      apellido: p.apellido,
+      foto: fotoDe(p.nombre, p.apellido),
+    }))
 }

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
-import { BadgeCheck, Clock, MapPin, Phone, Scan, ShieldCheck, Stethoscope } from 'lucide-react'
+import Image from 'next/image'
+import { BadgeCheck, CalendarCheck2, Clock, MapPin, Phone, RefreshCcw, Scan, Stethoscope, Users } from 'lucide-react'
 import {
   AMBER,
   BrandBar,
   DIRECCION,
-  Encabezado,
   FondoClinica,
   GREEN,
   MAPA_URL,
@@ -36,13 +36,16 @@ export const metadata: Metadata = {
 // La lista de endodoncistas cambia poco: se rearma cada 5 minutos
 export const revalidate = 300
 
+// Requisitos del Bono PAD dental definidos por Fonasa (tramos B, C y D, de 12 a
+// 34 años 11 meses 29 días, un bono por beneficiario al año calendario).
+// Si Fonasa los cambia, se actualizan acá.
+const REQUISITOS = [
+  { icono: Users, titulo: 'Para beneficiarios', destacado: 'Fonasa B, C y D' },
+  { icono: CalendarCheck2, titulo: 'Entre', destacado: '12 y 34 años' },
+  { icono: RefreshCcw, titulo: '1 tratamiento', destacado: 'al año' },
+]
+
 const BENEFICIOS = [
-  {
-    icono: ShieldCheck,
-    color: GREEN,
-    titulo: 'Convenio Fonasa · Bono PAD',
-    texto: 'Lo usamos para los tratamientos de conducto.',
-  },
   {
     icono: Stethoscope,
     color: TEAL,
@@ -54,6 +57,12 @@ const BENEFICIOS = [
     color: AMBER,
     titulo: 'Radiografía en el mismo lugar',
     texto: 'No tienes que ir a otro lado a tomártela.',
+  },
+  {
+    icono: BadgeCheck,
+    color: GREEN,
+    titulo: 'Evaluación gratuita',
+    texto: 'Dura 15 minutos y sales con tu presupuesto.',
   },
 ]
 
@@ -80,16 +89,59 @@ export default async function FonasaPage() {
         <section className="w-full max-w-[1120px] overflow-hidden rounded-[28px] bg-[#F6F9FD] shadow-[0_28px_90px_-25px_rgba(7,27,58,0.65)] ring-1 ring-white/50">
           <BrandBar />
           <div className="p-4 sm:p-6 lg:p-7">
-            <Encabezado
-              titulo="Endodoncia con tu Fonasa"
-              bajada={
-                <>
-                  ¿Te duele una muela? El tratamiento de conducto salva el diente en vez de sacarlo. Aquí agendas tu{' '}
-                  <b className="text-white">evaluación gratuita</b> con una endodoncista.
-                </>
-              }
-              icono={<ShieldCheck className="h-6 w-6 text-[#FDB92B]" />}
-            />
+            {/* Encabezado: mismos colores que /agendar, con los dos logos y los requisitos del bono */}
+            <div className="mb-4 overflow-hidden rounded-[24px] bg-[#071B3A] shadow-[0_16px_35px_-22px_rgba(7,27,58,0.8)]">
+              <div className="px-5 pb-5 pt-5 sm:px-7 sm:pb-6 sm:pt-6">
+                <div className="flex items-center gap-3">
+                  <Image src="/logo-dignidad.png" alt="Clínica Dignidad" width={38} height={38} className="h-9 w-9" />
+                  <span>
+                    <span className="block text-[13px] font-black leading-none tracking-tight text-white">DIGNIDAD</span>
+                    <span className="block text-[8.5px] font-extrabold uppercase tracking-[0.18em] text-white/55">
+                      Centro Médico y Dental
+                    </span>
+                  </span>
+                  <span className="mx-1 h-8 w-px bg-white/20" aria-hidden="true" />
+                  <Image src="/logo-fonasa.png" alt="Fonasa" width={34} height={34} className="h-8 w-8" />
+                  <span className="text-[15px] font-black italic tracking-tight text-white">Fonasa</span>
+                </div>
+
+                <div className="mt-4 grid items-center gap-4 lg:grid-cols-[1.4fr_1fr]">
+                  <div>
+                    <span
+                      className="inline-block rounded-full px-3.5 py-1 text-[12px] font-black text-[#071B3A]"
+                      style={{ backgroundColor: '#A3E635' }}
+                    >
+                      Fonasa
+                    </span>
+                    <h1 className="mt-2 text-[34px] font-black leading-[0.95] tracking-tight text-white sm:text-[44px]">
+                      Endodoncia
+                    </h1>
+                    <p className="text-[16px] font-bold text-white/70 sm:text-[19px]">(Tratamiento de conducto)</p>
+                    <p className="mt-3 border-l-[3px] pl-3 text-[14px] font-semibold leading-relaxed text-white/80 sm:text-[15.5px]"
+                      style={{ borderColor: TEAL }}
+                    >
+                      Salva tu diente, <b className="text-white">alivia el dolor</b> y evita su extracción.
+                    </p>
+                  </div>
+
+                  <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
+                    {REQUISITOS.map(({ icono: Icono, titulo, destacado }) => (
+                      <div key={destacado} className="flex items-center gap-2.5 rounded-[16px] bg-white/[0.08] px-3.5 py-2.5">
+                        <Icono className="h-[18px] w-[18px] shrink-0" style={{ color: '#22B3CF' }} />
+                        <span className="min-w-0 text-[12.5px] font-semibold leading-tight text-white/70">
+                          {titulo} <b className="block text-[13.5px] font-black text-white">{destacado}</b>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <p className="mt-3.5 text-[11px] font-semibold leading-relaxed text-white/45">
+                  Requisitos definidos por Fonasa. El tratamiento lo indica el dentista y en la evaluación te
+                  confirmamos si calificas.
+                </p>
+              </div>
+            </div>
 
             {/* Por qué acá */}
             <div className="grid gap-2.5 sm:grid-cols-3">

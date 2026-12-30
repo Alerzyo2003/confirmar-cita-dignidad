@@ -7,7 +7,8 @@
 
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, CalendarCheck, Clock, Hourglass, IdCard, Loader2, MessageCircle, TriangleAlert } from 'lucide-react'
+import Image from 'next/image'
+import { ArrowLeft, ArrowRight, CalendarCheck, Check, Clock, Hourglass, IdCard, Loader2, MessageCircle, TriangleAlert } from 'lucide-react'
 import { BotonAgendarPorWhatsApp, WHATSAPP_CLINICA_LABEL, enlaceWhatsApp } from '../_components/Marca'
 import type { Endodoncista } from './endodoncistas'
 
@@ -49,6 +50,49 @@ function nombreBonito(texto: string) {
 const inputClass =
   'w-full rounded-[14px] border bg-white px-4 py-3 text-[15px] font-bold text-[#071B3A] outline-none transition placeholder:font-semibold placeholder:text-slate-400 focus:border-[#0A9BB8]'
 
+const PASOS: { clave: Paso; texto: string }[] = [
+  { clave: 'profesional', texto: 'Doctora' },
+  { clave: 'documento', texto: 'Tus datos' },
+  { clave: 'fecha_hora', texto: 'Fecha y hora' },
+]
+
+function IndicadorPasos({ paso }: { paso: Paso }) {
+  const actual = PASOS.findIndex((p) => p.clave === paso)
+  return (
+    <ol className="mb-4 flex items-center gap-1.5">
+      {PASOS.map((p, i) => {
+        const hecho = i < actual
+        const activo = i === actual
+        return (
+          <li key={p.clave} className="flex flex-1 items-center gap-1.5">
+            <span className="flex items-center gap-1.5">
+              <span
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black transition"
+                style={
+                  hecho
+                    ? { backgroundColor: TEAL, color: '#fff' }
+                    : activo
+                      ? { backgroundColor: NAVY, color: '#fff' }
+                      : { backgroundColor: '#E8EEF6', color: '#94A3B8' }
+                }
+              >
+                {hecho ? <Check size={13} strokeWidth={3} /> : i + 1}
+              </span>
+              <span
+                className="whitespace-nowrap text-[10.5px] font-extrabold uppercase tracking-wide"
+                style={{ color: activo ? NAVY : hecho ? TEAL : '#94A3B8' }}
+              >
+                {p.texto}
+              </span>
+            </span>
+            {i < PASOS.length - 1 && <span className="h-px flex-1 bg-[#E3EAF2]" />}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
 function Aviso({ children, tono = 'info' }: { children: React.ReactNode; tono?: 'info' | 'alerta' }) {
   const color = tono === 'alerta' ? AMBER : TEAL
   return (
@@ -73,6 +117,9 @@ export default function AgendarEndodoncia({ endodoncistas }: { endodoncistas: En
 
   const profesionales = endodoncistas
   const [profesional, setProfesional] = useState<Profesional | null>(null)
+  // En el primer paso la doctora se marca y recién al continuar se fija,
+  // para que se pueda comparar a las dos antes de avanzar.
+  const [marcada, setMarcada] = useState<Profesional | null>(null)
 
   const [esOtroDocumento, setEsOtroDocumento] = useState(false)
   const [documento, setDocumento] = useState('')
@@ -88,9 +135,10 @@ export default function AgendarEndodoncia({ endodoncistas }: { endodoncistas: En
   const [hora, setHora] = useState<string | null>(null)
   const [agendando, setAgendando] = useState(false)
 
-  const elegirProfesional = (p: Profesional) => {
+  const continuarConLaDoctora = () => {
+    if (!marcada) return setError('Elige con qué endodoncista quieres atenderte.')
     setError('')
-    setProfesional(p)
+    setProfesional(marcada)
     setPaso('documento')
   }
 
@@ -210,6 +258,8 @@ export default function AgendarEndodoncia({ endodoncistas }: { endodoncistas: En
       className="overflow-hidden rounded-[22px] border bg-white p-4 shadow-[0_14px_34px_-26px_rgba(7,27,58,0.7)] sm:p-5"
       style={{ borderColor: BORDER }}
     >
+      {paso !== 'exito' && <IndicadorPasos paso={paso} />}
+
       {paso !== 'profesional' && paso !== 'exito' && (
         <button
           type="button"
@@ -224,56 +274,105 @@ export default function AgendarEndodoncia({ endodoncistas }: { endodoncistas: En
         {/* ── Paso 1: elegir endodoncista ────────────────────────────── */}
         {paso === 'profesional' && (
           <motion.div key="profesional" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease: EASE }}>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-slate-400">Paso 1 de 3</p>
-            <h3 className="mt-1 text-[24px] font-black leading-tight tracking-tight text-[#071B3A]">Elige tu endodoncista</h3>
-            <p className="mt-1.5 text-[13.5px] font-semibold leading-relaxed text-slate-500">
-              Las dos atienden con convenio Fonasa. Elige la que te acomode: después ves sus días y horas disponibles.
+            <h3 className="text-[22px] font-black leading-tight tracking-tight text-[#071B3A]">
+              Elige la doctora que te atenderá
+            </h3>
+            <p className="mt-1.5 text-[13px] font-semibold leading-relaxed text-slate-500">
+              Las dos son endodoncistas y atienden con convenio Fonasa. Después eliges el día y la hora.
             </p>
 
-            <div className="mt-4 space-y-2.5">
-              {cargando ? (
-                <div className="flex items-center justify-center py-10">
-                  <Loader2 className="animate-spin text-slate-400" size={26} />
+            {cargando ? (
+              <div className="flex items-center justify-center py-10">
+                <Loader2 className="animate-spin text-slate-400" size={26} />
+              </div>
+            ) : profesionales.length === 0 ? (
+              <div className="mt-4 space-y-2.5">
+                <Aviso tono="alerta">En este momento no podemos mostrar las horas en línea.</Aviso>
+                <BotonAgendarPorWhatsApp mensaje="Hola, quiero agendar una evaluación de endodoncia con Fonasa" texto="Agendar por WhatsApp" />
+              </div>
+            ) : (
+              <>
+                <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                  {profesionales.map((p) => {
+                    const elegida = marcada?.id === p.id
+                    const nombre = nombreBonito(`${p.nombre} ${p.apellido}`)
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        aria-pressed={elegida}
+                        onClick={() => {
+                          setError('')
+                          setMarcada(p)
+                        }}
+                        className="relative flex items-center gap-3 overflow-hidden rounded-[20px] border-2 p-3 text-left transition"
+                        style={
+                          elegida
+                            ? { borderColor: TEAL, backgroundColor: '#fff', boxShadow: `0 0 0 4px ${TEAL}1F` }
+                            : { borderColor: BORDER, backgroundColor: '#F6F9FD' }
+                        }
+                      >
+                        {p.foto ? (
+                          <Image
+                            src={p.foto}
+                            alt={`Dra. ${nombre}`}
+                            width={104}
+                            height={104}
+                            className="h-[88px] w-[88px] shrink-0 rounded-[16px] object-cover sm:h-[104px] sm:w-[104px]"
+                          />
+                        ) : (
+                          <span
+                            className="flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-[16px] text-[26px] font-black text-white sm:h-[104px] sm:w-[104px]"
+                            style={{ backgroundColor: GREEN }}
+                          >
+                            {p.nombre.trim().charAt(0)}
+                          </span>
+                        )}
+
+                        <span className="min-w-0 flex-1 pr-6">
+                          <span className="block text-[15px] font-black leading-tight text-[#071B3A]">Dra. {nombre}</span>
+                          <span className="mt-1 block text-[12px] font-bold text-slate-500">Endodoncista</span>
+                          <span
+                            className="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-extrabold"
+                            style={{ backgroundColor: `${TEAL}14`, color: '#0A7A91' }}
+                          >
+                            Tratamiento de conducto
+                          </span>
+                        </span>
+
+                        <span
+                          className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full border-2 transition"
+                          style={
+                            elegida
+                              ? { backgroundColor: TEAL, borderColor: TEAL, color: '#fff' }
+                              : { borderColor: '#CBD5E1', backgroundColor: '#fff' }
+                          }
+                        >
+                          {elegida && <Check size={14} strokeWidth={3} />}
+                        </span>
+                      </button>
+                    )
+                  })}
                 </div>
-              ) : profesionales.length === 0 ? (
-                <>
-                  <Aviso tono="alerta">En este momento no podemos mostrar las horas en línea.</Aviso>
-                  <BotonAgendarPorWhatsApp mensaje="Hola, quiero agendar una evaluación de endodoncia con Fonasa" texto="Agendar por WhatsApp" className="mt-2" />
-                </>
-              ) : (
-                profesionales.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => elegirProfesional(p)}
-                    className="flex w-full items-center gap-3.5 rounded-[18px] border bg-[#F6F9FD] p-4 text-left transition hover:border-[#6B9A2A]/50 hover:bg-white hover:shadow-[0_14px_30px_-24px_rgba(7,27,58,0.7)]"
-                    style={{ borderColor: BORDER }}
-                  >
-                    <span
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-[17px] font-black text-white"
-                      style={{ backgroundColor: GREEN }}
-                    >
-                      {p.nombre.trim().charAt(0)}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[15.5px] font-black leading-tight text-[#071B3A]">
-                        Dra. {nombreBonito(`${p.nombre} ${p.apellido}`)}
-                      </span>
-                      <span className="mt-0.5 block text-[12px] font-bold text-slate-500">Endodoncista · Tratamiento de conducto</span>
-                    </span>
-                    <Clock size={16} className="shrink-0 text-slate-400" />
-                  </button>
-                ))
-              )}
-            </div>
+
+                <button
+                  type="button"
+                  onClick={continuarConLaDoctora}
+                  disabled={!marcada}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-[16px] py-3.5 text-[15px] font-black text-[#071B3A] transition hover:brightness-95 disabled:opacity-50"
+                  style={{ backgroundColor: AMBER }}
+                >
+                  Continuar <ArrowRight size={18} />
+                </button>
+              </>
+            )}
           </motion.div>
         )}
 
         {/* ── Paso 2: identificarse ──────────────────────────────────── */}
         {paso === 'documento' && (
           <motion.div key="documento" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease: EASE }}>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-slate-400">Paso 2 de 3</p>
-            <h3 className="mt-1 text-[24px] font-black leading-tight tracking-tight text-[#071B3A]">¿Quién viene a la evaluación?</h3>
+            <h3 className="text-[22px] font-black leading-tight tracking-tight text-[#071B3A]">¿Quién viene a la evaluación?</h3>
             <p className="mt-1.5 text-[13.5px] font-semibold leading-relaxed text-slate-500">Agendando con {nombreProfesional}.</p>
 
             {!paciente && (
@@ -414,8 +513,7 @@ export default function AgendarEndodoncia({ endodoncistas }: { endodoncistas: En
         {/* ── Paso 3: día y hora ─────────────────────────────────────── */}
         {paso === 'fecha_hora' && (
           <motion.div key="fecha_hora" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease: EASE }}>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-slate-400">Paso 3 de 3</p>
-            <h3 className="mt-1 text-[24px] font-black leading-tight tracking-tight text-[#071B3A]">Elige día y hora</h3>
+            <h3 className="text-[22px] font-black leading-tight tracking-tight text-[#071B3A]">Elige día y hora</h3>
             <p className="mt-1.5 text-[13.5px] font-semibold leading-relaxed text-slate-500">
               Evaluación de {DURACION_EVALUACION_MIN} minutos con {nombreProfesional}.
             </p>

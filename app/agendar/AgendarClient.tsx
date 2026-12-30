@@ -26,6 +26,7 @@ import {
   Users,
 } from 'lucide-react'
 import { BotonAgendarPorWhatsApp, WHATSAPP_BOT_LABEL, enlaceBot } from '../_components/Marca'
+import { PROFESIONALES_OCULTOS } from '@/lib/profesionalesOcultos'
 
 const mainFont = Nunito({ subsets: ['latin'], display: 'swap' })
 const scriptFont = Dancing_Script({ subsets: ['latin'], display: 'swap' })
@@ -39,11 +40,7 @@ const SOFT = '#F6F9FD'
 const BORDER = '#E3EAF2'
 const BRAND_BAR = [GREEN, TEAL, AMBER, MAGENTA]
 
-const EXCLUDED_PROFESSIONALS = [
-  '2680b928-3eab-487b-bd66-b02428a290ec', // Doctor Test
-  'ae53e9c9-e136-4d38-b68e-52183bd80987', // Doctor Radiografia
-  'e2237217-eaf0-4f0f-be2a-fb0c0fbf1896', // Laboratorio
-]
+const EXCLUDED_PROFESSIONALS = PROFESIONALES_OCULTOS // ver lib/profesionalesOcultos.ts
 
 const EASE = [0.22, 1, 0.36, 1] as const
 

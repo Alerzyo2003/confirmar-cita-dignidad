@@ -1,0 +1,249 @@
+'use client'
+
+// Chat de dudas de la landing de Fonasa.
+// NO es un bot con IA: son preguntas fijas con respuestas escritas por la clínica.
+// Se eligió así a propósito, porque una IA en la página podría inventar precios
+// y la política es publicar solo valores establecidos. El asistente de WhatsApp
+// (otro número) queda como salida cuando el paciente necesita a una persona.
+
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { MessageCircle, Send, X } from 'lucide-react'
+import { WHATSAPP_CLINICA_LABEL, enlaceWhatsApp } from '../_components/Marca'
+
+const NAVY = '#071B3A'
+const TEAL = '#0A9BB8'
+const AMBER = '#FDB92B'
+
+type Pregunta = { id: string; pregunta: string; respuesta: string[] }
+
+const PREGUNTAS: Pregunta[] = [
+  {
+    id: 'que-es',
+    pregunta: '¿Qué es una endodoncia?',
+    respuesta: [
+      'Es el tratamiento de conducto: se limpia el nervio del diente que está infectado o dañado y se sella por dentro.',
+      'Sirve para salvar el diente en vez de sacarlo. Después queda firme y puedes volver a masticar con él.',
+    ],
+  },
+  {
+    id: 'duele',
+    pregunta: '¿Duele?',
+    respuesta: [
+      'Se trabaja con anestesia, así que durante el tratamiento no deberías sentir dolor.',
+      'Justamente se hace para que el dolor que tienes ahora se vaya. Puede quedar algo sensible unos días y la endodoncista te indica qué tomar.',
+    ],
+  },
+  {
+    id: 'fonasa',
+    pregunta: '¿Cómo funciona con mi Fonasa?',
+    respuesta: [
+      'Tenemos convenio con Fonasa para el Bono PAD dental y lo usamos para las endodoncias.',
+      'Solo necesitas tu RUT y estar al día en Fonasa. El bono se gestiona en la clínica, no tienes que ir a comprarlo antes.',
+    ],
+  },
+  {
+    id: 'valor',
+    pregunta: '¿Cuánto me va a costar?',
+    respuesta: [
+      'La evaluación es gratuita y ahí mismo te entregamos el presupuesto por escrito.',
+      'El valor depende de qué diente es y cuántas raíces tiene, por eso la endodoncista necesita verte y tomar una radiografía antes de darte una cifra. No cobramos nada por esa evaluación.',
+    ],
+  },
+  {
+    id: 'sesiones',
+    pregunta: '¿Cuántas sesiones son?',
+    respuesta: [
+      'La mayoría de los casos se resuelve en una o dos sesiones, según el diente y la infección.',
+      'La endodoncista te dice cuántas son las tuyas en la evaluación. Después del tratamiento el diente casi siempre necesita una tapadura o corona para quedar protegido.',
+    ],
+  },
+  {
+    id: 'hora-online',
+    pregunta: '¿La hora que agendo acá es el tratamiento?',
+    respuesta: [
+      'No. La hora que reservas en esta página es una evaluación de 15 minutos.',
+      'En esa cita la endodoncista revisa tu diente, toma la radiografía y te entrega el presupuesto. El tratamiento se agenda después, con más tiempo.',
+    ],
+  },
+  {
+    id: 'confirmacion',
+    pregunta: 'Agendé, ¿y ahora qué pasa?',
+    respuesta: [
+      'Tu hora queda pendiente y la clínica te escribe por WhatsApp para confirmarla.',
+      'Queda aprobada recién cuando te respondemos por ese medio. Si no te llega nada, escríbenos al ' + WHATSAPP_CLINICA_LABEL + '.',
+    ],
+  },
+  {
+    id: 'donde',
+    pregunta: '¿Dónde están y a qué hora atienden?',
+    respuesta: [
+      'Estamos en Av. Venancia Leiva 1871, La Pintana.',
+      'Atendemos de lunes a viernes de 8:30 a 19:30 y los sábados de 8:30 a 18:00. Domingo cerrado.',
+    ],
+  },
+  {
+    id: 'sin-fonasa',
+    pregunta: 'No tengo Fonasa, ¿igual me atienden?',
+    respuesta: [
+      'Sí. Atendemos particular y también tenemos otros convenios.',
+      'En la evaluación te mostramos las alternativas de tu caso y las formas de pago que tenemos disponibles.',
+    ],
+  },
+]
+
+type Burbuja = { de: 'clinica' | 'paciente'; texto: string }
+
+const SALUDO: Burbuja[] = [
+  { de: 'clinica', texto: '¡Hola! 👋 Soy el asistente de Clínica Dignidad.' },
+  { de: 'clinica', texto: 'Toca una pregunta y te respondo al tiro. Si necesitas hablar con una persona, te paso a WhatsApp.' },
+]
+
+export default function ChatDudas({ abiertoInicial = false }: { abiertoInicial?: boolean }) {
+  const [abierto, setAbierto] = useState(abiertoInicial)
+  const [burbujas, setBurbujas] = useState<Burbuja[]>(SALUDO)
+  const [respondidas, setRespondidas] = useState<string[]>([])
+  const [escribiendo, setEscribiendo] = useState(false)
+  const finRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (abierto) finRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [burbujas, escribiendo, abierto])
+
+  const preguntar = (p: Pregunta) => {
+    setBurbujas((prev) => [...prev, { de: 'paciente', texto: p.pregunta }])
+    setRespondidas((prev) => [...prev, p.id])
+    setEscribiendo(true)
+    // Una pausa corta: sin ella las respuestas aparecen de golpe y no se leen
+    window.setTimeout(() => {
+      setEscribiendo(false)
+      setBurbujas((prev) => [...prev, ...p.respuesta.map((texto) => ({ de: 'clinica' as const, texto }))])
+    }, 550)
+  }
+
+  const pendientes = PREGUNTAS.filter((p) => !respondidas.includes(p.id))
+
+  return (
+    <>
+      {/* Botón flotante */}
+      <button
+        type="button"
+        onClick={() => setAbierto(true)}
+        aria-label="Abrir chat de dudas"
+        className={`fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full px-5 py-3.5 text-[14px] font-black text-white shadow-[0_18px_40px_-14px_rgba(7,27,58,0.8)] transition hover:brightness-110 ${abierto ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+        style={{ backgroundColor: NAVY }}
+      >
+        <MessageCircle size={20} style={{ color: AMBER }} />
+        ¿Tienes dudas?
+      </button>
+
+      <AnimatePresence>
+        {abierto && (
+          <motion.div
+            key="panel-chat"
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.98 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-3 bottom-3 z-50 flex max-h-[82dvh] flex-col overflow-hidden rounded-[24px] bg-[#F6F9FD] shadow-[0_28px_80px_-20px_rgba(7,27,58,0.7)] ring-1 ring-white/50 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[400px]"
+            role="dialog"
+            aria-label="Chat de dudas"
+          >
+            {/* Encabezado */}
+            <div className="flex items-center justify-between gap-3 px-4 py-3.5" style={{ backgroundColor: NAVY }}>
+              <div className="min-w-0">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#22B3CF]">Clínica Dignidad</p>
+                <p className="text-[15px] font-black leading-tight text-white">Resuelve tus dudas</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAbierto(false)}
+                aria-label="Cerrar chat"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Conversación */}
+            <div className="flex-1 space-y-2.5 overflow-y-auto px-4 py-4">
+              {burbujas.map((b, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className={`flex ${b.de === 'paciente' ? 'justify-end' : 'justify-start'}`}
+                >
+                  <p
+                    className={`max-w-[85%] rounded-[18px] px-3.5 py-2.5 text-[13.5px] font-semibold leading-relaxed ${
+                      b.de === 'paciente'
+                        ? 'rounded-br-md text-white'
+                        : 'rounded-bl-md border border-[#E3EAF2] bg-white text-[#071B3A]'
+                    }`}
+                    style={b.de === 'paciente' ? { backgroundColor: TEAL } : undefined}
+                  >
+                    {b.texto}
+                  </p>
+                </motion.div>
+              ))}
+
+              {escribiendo && (
+                <div className="flex justify-start">
+                  <div className="flex items-center gap-1 rounded-[18px] rounded-bl-md border border-[#E3EAF2] bg-white px-3.5 py-3">
+                    {[0, 1, 2].map((i) => (
+                      <motion.span
+                        key={i}
+                        className="h-1.5 w-1.5 rounded-full bg-slate-400"
+                        animate={{ opacity: [0.3, 1, 0.3] }}
+                        transition={{ duration: 1, repeat: Infinity, delay: i * 0.15 }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div ref={finRef} />
+            </div>
+
+            {/* Preguntas disponibles */}
+            <div className="border-t border-[#E3EAF2] bg-white px-3 py-3">
+              {pendientes.length > 0 ? (
+                <>
+                  <p className="mb-2 px-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                    Toca tu pregunta
+                  </p>
+                  <div className="flex max-h-[132px] flex-wrap gap-1.5 overflow-y-auto">
+                    {pendientes.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => preguntar(p)}
+                        className="rounded-full border border-[#E3EAF2] bg-[#F6F9FD] px-3 py-2 text-left text-[12.5px] font-bold text-[#071B3A] transition hover:border-[#0A9BB8]/50 hover:bg-white"
+                      >
+                        {p.pregunta}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="px-1 pb-1 text-[12.5px] font-bold text-slate-500">
+                  Eso era todo lo que tengo por acá. Si te quedó otra duda, te respondemos por WhatsApp.
+                </p>
+              )}
+
+              <a
+                href={enlaceWhatsApp('Hola, tengo una duda sobre endodoncia con Fonasa')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2.5 flex items-center justify-center gap-2 rounded-[14px] bg-[#25D366] px-4 py-2.5 text-[13px] font-black text-white transition hover:brightness-95"
+              >
+                <Send size={15} />
+                Hablar con una persona
+              </a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}

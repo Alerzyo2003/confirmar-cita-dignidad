@@ -107,15 +107,29 @@ const inputClass =
 
 function Logos() {
   return (
-    <div className="flex items-center gap-2.5">
-      <Image src="/logo-dignidad.png" alt="Clínica Dignidad" width={36} height={36} className="h-8 w-8 sm:h-9 sm:w-9" />
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <Image
+        src="/logo-dignidad-simbolo.webp"
+        alt=""
+        aria-hidden="true"
+        width={157}
+        height={120}
+        className="h-9 w-auto sm:h-10"
+      />
       <span>
-        <span className="block text-[12px] font-black leading-none tracking-tight text-white sm:text-[13px]">DIGNIDAD</span>
-        <span className="block text-[8px] font-extrabold uppercase tracking-[0.16em] text-white/55">Centro Médico y Dental</span>
+        <span className="block text-[14px] font-black leading-none tracking-tight text-white sm:text-[15px]">DIGNIDAD</span>
+        <span className="mt-1 block text-[8.5px] font-extrabold uppercase tracking-[0.18em] text-white/55">
+          Centro Médico y Dental
+        </span>
       </span>
-      <span className="mx-1 h-7 w-px bg-white/20" aria-hidden="true" />
-      <Image src="/logo-fonasa.png" alt="Fonasa" width={30} height={30} className="h-7 w-7" />
-      <span className="text-[14px] font-black italic tracking-tight text-white">Fonasa</span>
+
+      <span className="mx-0.5 h-8 w-px bg-white/20" aria-hidden="true" />
+
+      {/* El logo de Fonasa es a color sobre blanco: sobre el azul necesita su pastilla,
+          igual que en la web de la clínica. */}
+      <span className="flex items-center rounded-[12px] bg-white px-3 py-[7px] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.6)]">
+        <Image src="/logo-fonasa-horizontal.webp" alt="Fonasa" width={279} height={96} className="h-[22px] w-auto sm:h-[25px]" />
+      </span>
     </div>
   )
 }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { BadgeCheck, Clock, MapPin, Phone, Scan, ShieldCheck, Stethoscope } from 'lucide-react'
 import {
   AMBER,
+  BrandBar,
   DIRECCION,
   Encabezado,
   FondoClinica,
@@ -9,7 +10,6 @@ import {
   MAPA_URL,
   PieClinica,
   TEAL,
-  Tarjeta,
   WHATSAPP_CLINICA,
   WHATSAPP_CLINICA_LABEL,
 } from '../_components/Marca'
@@ -37,9 +37,24 @@ export const metadata: Metadata = {
 export const revalidate = 300
 
 const BENEFICIOS = [
-  { icono: ShieldCheck, color: GREEN, texto: 'Convenio Fonasa (Bono PAD). Solo necesitas tu RUT y estar al día.' },
-  { icono: Stethoscope, color: TEAL, texto: 'Te atiende una endodoncista, no odontología general.' },
-  { icono: Scan, color: AMBER, texto: 'La radiografía se toma acá mismo, no tienes que ir a otro lado.' },
+  {
+    icono: ShieldCheck,
+    color: GREEN,
+    titulo: 'Convenio Fonasa · Bono PAD',
+    texto: 'Lo usamos para los tratamientos de conducto.',
+  },
+  {
+    icono: Stethoscope,
+    color: TEAL,
+    titulo: 'Atención por endodoncista',
+    texto: 'Una especialista, no odontología general.',
+  },
+  {
+    icono: Scan,
+    color: AMBER,
+    titulo: 'Radiografía en el mismo lugar',
+    texto: 'No tienes que ir a otro lado a tomártela.',
+  },
 ]
 
 const SENALES = [
@@ -49,133 +64,163 @@ const SENALES = [
   'Un diente que se puso oscuro',
 ]
 
+const DATOS = [
+  { icono: MapPin, titulo: 'Dirección', texto: DIRECCION, href: MAPA_URL, externo: true },
+  { icono: Phone, titulo: 'Teléfono y WhatsApp', texto: WHATSAPP_CLINICA_LABEL, href: `tel:+${WHATSAPP_CLINICA}`, externo: false },
+  { icono: Clock, titulo: 'Horario', texto: 'Lun a Vie 8:30–19:30 · Sáb 8:30–18:00', href: null, externo: false },
+]
+
 export default async function FonasaPage() {
   const endodoncistas = await obtenerEndodoncistas()
 
   return (
     <div className={fuenteMarca.className}>
-      <FondoClinica>
-        <Tarjeta>
-          <Encabezado
-            titulo="Endodoncia con tu Fonasa"
-            bajada={
-              <>
-                ¿Te duele una muela? El tratamiento de conducto salva el diente en vez de sacarlo. Aquí agendas tu{' '}
-                <b className="text-white">evaluación gratuita</b> con una endodoncista.
-              </>
-            }
-            icono={<ShieldCheck className="h-6 w-6 text-[#FDB92B]" />}
-          />
+      <FondoClinica centrado>
+        {/* Tarjeta ancha: en el teléfono es una columna, en el computador aprovecha el ancho */}
+        <section className="w-full max-w-[1120px] overflow-hidden rounded-[28px] bg-[#F6F9FD] shadow-[0_28px_90px_-25px_rgba(7,27,58,0.65)] ring-1 ring-white/50">
+          <BrandBar />
+          <div className="p-4 sm:p-6 lg:p-7">
+            <Encabezado
+              titulo="Endodoncia con tu Fonasa"
+              bajada={
+                <>
+                  ¿Te duele una muela? El tratamiento de conducto salva el diente en vez de sacarlo. Aquí agendas tu{' '}
+                  <b className="text-white">evaluación gratuita</b> con una endodoncista.
+                </>
+              }
+              icono={<ShieldCheck className="h-6 w-6 text-[#FDB92B]" />}
+            />
 
-          {/* Convenio */}
-          <div
-            className="flex items-center gap-2.5 rounded-[18px] border px-4 py-3"
-            style={{ borderColor: `${GREEN}55`, backgroundColor: `${GREEN}12` }}
-          >
-            <BadgeCheck className="h-5 w-5 shrink-0" style={{ color: GREEN }} />
-            <p className="text-[13px] font-black leading-tight text-[#071B3A]">
-              Convenio Fonasa · Bono PAD dental
-              <span className="mt-0.5 block text-[11.5px] font-bold text-slate-500">
-                Lo usamos para los tratamientos de conducto
-              </span>
-            </p>
-          </div>
-
-          {/* Por qué acá */}
-          <div className="mt-3 space-y-2">
-            {BENEFICIOS.map(({ icono: Icono, color, texto }) => (
-              <div key={texto} className="flex items-start gap-3 rounded-[18px] border border-[#E3EAF2] bg-white px-4 py-3">
-                <Icono className="mt-0.5 h-4 w-4 shrink-0" style={{ color }} />
-                <p className="text-[12.5px] font-bold leading-relaxed text-[#071B3A]">{texto}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Valores: aparecen solos cuando se completan en valores.ts */}
-          {HAY_VALORES && (
-            <div className="mt-3 rounded-[20px] border border-[#E3EAF2] bg-white p-4">
-              <p className="text-[13px] font-black text-[#071B3A]">Valores con convenio Fonasa</p>
-              <p className="mt-0.5 text-[11.5px] font-bold text-slate-500">Depende de qué diente es y cuántas raíces tiene.</p>
-              <div className="mt-3 space-y-2">
-                {VALORES_FONASA.filter((v) => v.valor !== null).map((v) => (
-                  <div key={v.etiqueta} className="flex items-center justify-between gap-3 rounded-[14px] bg-[#F6F9FD] px-3.5 py-2.5">
-                    <span className="min-w-0">
-                      <span className="block text-[12.5px] font-black text-[#071B3A]">{v.etiqueta}</span>
-                      <span className="block text-[11px] font-bold text-slate-500">{v.detalle}</span>
-                    </span>
-                    <span className="shrink-0 text-right">
-                      <span className="block text-[16px] font-black leading-none" style={{ color: GREEN }}>
-                        {formatearPesos(v.valor as number)}
-                      </span>
-                      {v.valorConRx != null && (
-                        <span className="mt-0.5 block text-[10.5px] font-bold text-slate-400">
-                          {formatearPesos(v.valorConRx)} con radiografías
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-2.5 text-[11px] font-semibold leading-relaxed text-slate-400">{NOTA_VALORES}</p>
-            </div>
-          )}
-
-          {/* Agendamiento */}
-          <div className="mt-4">
-            <AgendarEndodoncia endodoncistas={endodoncistas} />
-          </div>
-
-          {/* Señales */}
-          <div className="mt-4 rounded-[20px] border border-[#E3EAF2] bg-white p-4">
-            <p className="text-[13px] font-black text-[#071B3A]">¿Cómo sé si necesito una endodoncia?</p>
-            <ul className="mt-2 space-y-1.5">
-              {SENALES.map((s) => (
-                <li key={s} className="flex items-start gap-2 text-[12.5px] font-bold leading-relaxed text-slate-600">
-                  <BadgeCheck size={14} className="mt-0.5 shrink-0" style={{ color: AMBER }} />
-                  {s}
-                </li>
+            {/* Por qué acá */}
+            <div className="grid gap-2.5 sm:grid-cols-3">
+              {BENEFICIOS.map(({ icono: Icono, color, titulo, texto }) => (
+                <div
+                  key={titulo}
+                  className="flex items-start gap-3 rounded-[20px] border px-4 py-3.5"
+                  style={{ borderColor: `${color}44`, backgroundColor: `${color}0F` }}
+                >
+                  <span
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white"
+                    style={{ boxShadow: `0 0 0 1px ${color}33` }}
+                  >
+                    <Icono className="h-[18px] w-[18px]" style={{ color }} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-black leading-tight text-[#071B3A]">{titulo}</span>
+                    <span className="mt-0.5 block text-[11.5px] font-bold leading-relaxed text-slate-500">{texto}</span>
+                  </span>
+                </div>
               ))}
-            </ul>
-            <p className="mt-2.5 text-[11.5px] font-semibold leading-relaxed text-slate-500">
-              Con cualquiera de estos signos, la evaluación te aclara qué está pasando. No tiene costo.
-            </p>
+            </div>
+
+            {/* Dos columnas en computador: agendar a la izquierda, información a la derecha */}
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.15fr_1fr]">
+              <AgendarEndodoncia endodoncistas={endodoncistas} />
+
+              <div className="space-y-3">
+                {/* Valores: aparecen solos cuando se completan en valores.ts */}
+                {HAY_VALORES && (
+                  <div className="rounded-[22px] border border-[#E3EAF2] bg-white p-4 sm:p-5">
+                    <p className="text-[15px] font-black text-[#071B3A]">Valores con convenio Fonasa</p>
+                    <p className="mt-0.5 text-[12px] font-bold text-slate-500">
+                      Depende de qué diente es y cuántas raíces tiene.
+                    </p>
+                    <div className="mt-3 space-y-2">
+                      {VALORES_FONASA.filter((v) => v.valor !== null).map((v) => (
+                        <div
+                          key={v.etiqueta}
+                          className="flex items-center justify-between gap-3 rounded-[14px] bg-[#F6F9FD] px-3.5 py-2.5"
+                        >
+                          <span className="min-w-0">
+                            <span className="block text-[12.5px] font-black text-[#071B3A]">{v.etiqueta}</span>
+                            <span className="block text-[11px] font-bold text-slate-500">{v.detalle}</span>
+                          </span>
+                          <span className="shrink-0 text-right">
+                            <span className="block text-[16px] font-black leading-none" style={{ color: GREEN }}>
+                              {formatearPesos(v.valor as number)}
+                            </span>
+                            {v.valorConRx != null && (
+                              <span className="mt-0.5 block text-[10.5px] font-bold text-slate-400">
+                                {formatearPesos(v.valorConRx)} con radiografías
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-2.5 text-[11px] font-semibold leading-relaxed text-slate-400">{NOTA_VALORES}</p>
+                  </div>
+                )}
+
+                {/* Señales */}
+                <div className="rounded-[22px] border border-[#E3EAF2] bg-white p-4 sm:p-5">
+                  <div className="flex items-center gap-3">
+                    <span
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
+                      style={{ backgroundColor: `${TEAL}14` }}
+                    >
+                      <Stethoscope className="h-5 w-5" style={{ color: TEAL }} />
+                    </span>
+                    <p className="text-[17px] font-black leading-tight tracking-tight text-[#071B3A]">
+                      ¿Cómo sé si necesito una endodoncia?
+                    </p>
+                  </div>
+                  <ul className="mt-3.5 space-y-2">
+                    {SENALES.map((s) => (
+                      <li key={s} className="flex items-start gap-2.5 text-[13px] font-bold leading-relaxed text-slate-600">
+                        <BadgeCheck size={16} className="mt-0.5 shrink-0" style={{ color: GREEN }} />
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 border-t border-[#E3EAF2] pt-3 text-[12px] font-semibold leading-relaxed text-slate-500">
+                    Con cualquiera de estos signos, la evaluación te aclara qué está pasando. No tiene costo y dura 15
+                    minutos.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Dónde, teléfono y horario */}
+            <div className="mt-4 grid gap-2.5 rounded-[22px] border border-[#E3EAF2] bg-white p-3 sm:grid-cols-3">
+              {DATOS.map(({ icono: Icono, titulo, texto, href, externo }) => {
+                const contenido = (
+                  <>
+                    <span
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                      style={{ backgroundColor: `${TEAL}14` }}
+                    >
+                      <Icono className="h-4 w-4" style={{ color: TEAL }} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                        {titulo}
+                      </span>
+                      <span className="block text-[12.5px] font-bold leading-snug text-[#071B3A]">{texto}</span>
+                    </span>
+                  </>
+                )
+                const clases = 'flex items-center gap-3 rounded-[16px] px-3 py-2.5 transition'
+                return href ? (
+                  <a
+                    key={titulo}
+                    href={href}
+                    {...(externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className={`${clases} hover:bg-[#F6F9FD]`}
+                  >
+                    {contenido}
+                  </a>
+                ) : (
+                  <div key={titulo} className={clases}>
+                    {contenido}
+                  </div>
+                )
+              })}
+            </div>
+
+            <PieClinica />
           </div>
-
-          {/* Dónde y cuándo */}
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <a
-              href={MAPA_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-start gap-3 rounded-[18px] border border-[#E3EAF2] bg-white p-3.5 transition hover:border-[#0A9BB8]/40"
-            >
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0A9BB8]" />
-              <span>
-                <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">Dirección</span>
-                <span className="block text-[12.5px] font-bold text-[#071B3A]">{DIRECCION}</span>
-              </span>
-            </a>
-            <a
-              href={`tel:+${WHATSAPP_CLINICA}`}
-              className="flex items-start gap-3 rounded-[18px] border border-[#E3EAF2] bg-white p-3.5 transition hover:border-[#0A9BB8]/40"
-            >
-              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#0A9BB8]" />
-              <span>
-                <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
-                  Teléfono y WhatsApp
-                </span>
-                <span className="block text-[12.5px] font-bold text-[#071B3A]">{WHATSAPP_CLINICA_LABEL}</span>
-              </span>
-            </a>
-          </div>
-
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-[11.5px] font-bold text-slate-500">
-            <Clock size={13} style={{ color: TEAL }} />
-            Lun a Vie 8:30–19:30 · Sáb 8:30–18:00
-          </p>
-
-          <PieClinica />
-        </Tarjeta>
+        </section>
       </FondoClinica>
 
       <ChatDudas />

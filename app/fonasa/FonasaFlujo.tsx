@@ -106,12 +106,6 @@ const SENALES = [
   'Un diente que se puso oscuro',
 ]
 
-const PROCESO = [
-  { n: '1', t: 'Agendas tu evaluación', d: 'Eliges endodoncista, día y hora acá mismo.' },
-  { n: '2', t: 'Te confirmamos por WhatsApp', d: 'La clínica te escribe para aprobar la hora.' },
-  { n: '3', t: 'Vienes y sabes todo', d: 'Revisión, radiografía y presupuesto, sin costo.' },
-]
-
 const PASOS: { clave: Paso; texto: string }[] = [
   { clave: 'profesional', texto: 'Doctora' },
   { clave: 'documento', texto: 'Tus datos' },
@@ -149,8 +143,8 @@ function Logos() {
 
       {/* El logo de Fonasa es a color sobre blanco: sobre el azul necesita su pastilla,
           igual que en la web de la clínica. */}
-      <span className="flex items-center rounded-[12px] bg-white px-3 py-[7px] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.6)]">
-        <Image src="/logo-fonasa-horizontal.webp" alt="Fonasa" width={279} height={96} className="h-[22px] w-auto sm:h-[25px]" />
+      <span className="flex items-center rounded-[14px] bg-white px-4 py-2.5 shadow-[0_8px_20px_-8px_rgba(0,0,0,0.65)]">
+        <Image src="/logo-fonasa-horizontal.webp" alt="Fonasa" width={279} height={96} className="h-[26px] w-auto sm:h-[30px]" />
       </span>
     </div>
   )
@@ -396,7 +390,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
           <path d="M600 40 C 440 110, 380 190, 600 300" stroke="rgba(34,179,207,0.45)" strokeWidth="2" fill="none" />
         </svg>
 
-        <div className={`relative px-5 sm:px-8 ${esInfo ? 'pb-14 pt-6 sm:pb-20 sm:pt-8' : 'pb-12 pt-5 sm:pb-16 sm:pt-6'}`}>
+        <div className={`relative px-5 sm:px-8 ${esInfo ? 'pb-12 pt-5 sm:pb-14 sm:pt-6' : 'pb-12 pt-5 sm:pb-14 sm:pt-5'}`}>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Logos />
 
@@ -436,20 +430,31 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
           </div>
 
           {esInfo ? (
-            <div className="mt-6 grid items-center gap-6 lg:grid-cols-[1.25fr_0.75fr]">
+            <div className="mt-5 grid items-center gap-5 lg:grid-cols-[1.25fr_0.75fr]">
               <div>
                 <span className="inline-block rounded-full px-4 py-1.5 text-[13px] font-black text-[#0C2000]" style={{ background: BOTON_LIMA }}>
                   Fonasa
                 </span>
-                <h1 className="mt-3 text-[42px] font-black leading-[0.9] tracking-tight text-white sm:text-[62px]">Endodoncia</h1>
-                <p className="mt-1 text-[18px] font-bold text-white/60 sm:text-[24px]">(Tratamiento de conducto)</p>
-                <p className="mt-5 border-l-[4px] pl-4 text-[16px] font-semibold leading-relaxed text-white/85 sm:text-[19px]" style={{ borderColor: CIAN }}>
+                <h1 className="mt-2.5 text-[40px] font-black leading-[0.9] tracking-tight text-white sm:text-[56px]">Endodoncia</h1>
+                <p className="mt-1 text-[17px] font-bold text-white/60 sm:text-[22px]">(Tratamiento de conducto)</p>
+                <p className="mt-4 border-l-[4px] pl-4 text-[15.5px] font-semibold leading-relaxed text-white/85 sm:text-[18px]" style={{ borderColor: CIAN }}>
                   Salva tu diente, <b className="text-white">alivia el dolor</b> y evita su extracción.
                 </p>
+
+                {/* Los motivos van acá arriba, en una línea, para que la pantalla
+                    entre completa sin tener que bajar */}
+                <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                  {BENEFICIOS.map(({ icono: Icono, titulo }) => (
+                    <li key={titulo} className="flex items-center gap-2 text-[12.5px] font-bold text-white/70">
+                      <Icono className="h-4 w-4 shrink-0" style={{ color: CIAN }} />
+                      {titulo}
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               <div className="flex justify-center lg:justify-end">
-                <Diente />
+                <Diente ancho="w-[150px] sm:w-[185px]" />
               </div>
             </div>
           ) : (
@@ -510,18 +515,6 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                   calificas.
                 </p>
 
-                <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                  {BENEFICIOS.map(({ icono: Icono, titulo, texto }) => (
-                    <div key={titulo} className="rounded-[20px] bg-white p-4" style={{ boxShadow: SOMBRA_PASTILLA }}>
-                      <span className="flex h-10 w-10 items-center justify-center rounded-[13px]" style={{ backgroundColor: `${CIAN}1A` }}>
-                        <Icono className="h-5 w-5" style={{ color: TEAL }} />
-                      </span>
-                      <p className="mt-3 text-[14px] font-black leading-tight text-[#071B3A]">{titulo}</p>
-                      <p className="mt-1 text-[12.5px] font-semibold leading-relaxed text-slate-500">{texto}</p>
-                    </div>
-                  ))}
-                </div>
-
                 {HAY_VALORES && (
                   <div className="mt-3 rounded-[22px] bg-white p-5" style={{ boxShadow: SOMBRA_PASTILLA }}>
                     <p className="text-[16px] font-black text-[#071B3A]">Valores con convenio Fonasa</p>
@@ -545,39 +538,28 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                   </div>
                 )}
 
-                <div className="mt-3 grid gap-3 lg:grid-cols-2">
-                  <div className="rounded-[22px] bg-white p-5" style={{ boxShadow: SOMBRA_PASTILLA }}>
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]" style={{ backgroundColor: `${CIAN}1A` }}>
-                        <Stethoscope className="h-[22px] w-[22px]" style={{ color: TEAL }} />
+                {/* Señales: en una fila de etiquetas, no en lista, para no alargar */}
+                <div className="mt-3 rounded-[22px] bg-white px-5 py-4" style={{ boxShadow: SOMBRA_PASTILLA }}>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+                    <span className="flex items-center gap-2.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px]" style={{ backgroundColor: `${CIAN}1A` }}>
+                        <Stethoscope className="h-[19px] w-[19px]" style={{ color: TEAL }} />
                       </span>
-                      <p className="text-[17px] font-black leading-tight tracking-tight text-[#071B3A]">¿Cómo sé si necesito una endodoncia?</p>
-                    </div>
-                    <ul className="mt-4 space-y-2.5">
-                      {SENALES.map((s) => (
-                        <li key={s} className="flex items-start gap-2.5 text-[13.5px] font-bold leading-relaxed text-slate-600">
-                          <BadgeCheck size={17} className="mt-0.5 shrink-0" style={{ color: LIMA_OSCURO }} />
-                          {s}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="rounded-[22px] bg-white p-5" style={{ boxShadow: SOMBRA_PASTILLA }}>
-                    <p className="text-[17px] font-black leading-tight tracking-tight text-[#071B3A]">Cómo es el proceso</p>
-                    <ol className="mt-4 space-y-3.5">
-                      {PROCESO.map((p) => (
-                        <li key={p.n} className="flex items-start gap-3">
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-black text-white" style={{ background: AZUL_DEGRADADO }}>
-                            {p.n}
-                          </span>
-                          <span>
-                            <span className="block text-[14px] font-black leading-tight text-[#071B3A]">{p.t}</span>
-                            <span className="mt-0.5 block text-[12.5px] font-semibold leading-relaxed text-slate-500">{p.d}</span>
-                          </span>
-                        </li>
-                      ))}
-                    </ol>
+                      <span className="text-[14px] font-black leading-tight text-[#071B3A]">
+                        ¿Cómo sé si
+                        <br className="hidden sm:block" /> necesito una?
+                      </span>
+                    </span>
+                    {SENALES.map((s2) => (
+                      <span
+                        key={s2}
+                        className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold text-slate-600"
+                        style={{ backgroundColor: CLARO }}
+                      >
+                        <BadgeCheck size={14} className="shrink-0" style={{ color: LIMA_OSCURO }} />
+                        {s2}
+                      </span>
+                    ))}
                   </div>
                 </div>
               </motion.div>

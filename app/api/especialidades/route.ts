@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { atiendeEspecialidadExtra } from '@/lib/especialidadesExtra'
+import { esProfesionalPublico } from '@/lib/profesionalesOcultos'
 
 // 1. Forzamos a Next.js a que no guarde esto en caché estática
 export const dynamic = 'force-dynamic'
@@ -25,7 +26,7 @@ export async function GET(req: Request) {
 
     const { data: profesionales, error: errPro } = await supabaseAdmin
       .from('profesionales')
-      .select('id, nombre, apellido, especialidad_id')
+      .select('id, user_id, nombre, apellido, especialidad_id')
       .eq('activo', true)
 
     if (errPro) {
@@ -38,7 +39,7 @@ export async function GET(req: Request) {
       nombre: e.nombre,
       // Cuenta la especialidad principal + las adicionales (lib/especialidadesExtra.ts), sin duplicar
       cantidadProfesionales: (profesionales || []).filter(p =>
-        p.especialidad_id === e.id || atiendeEspecialidadExtra(p.nombre, p.apellido, e.nombre)
+        esProfesionalPublico(p) && (p.especialidad_id === e.id || atiendeEspecialidadExtra(p.nombre, p.apellido, e.nombre))
       ).length
     }))
 

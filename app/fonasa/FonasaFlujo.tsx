@@ -17,7 +17,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft,
   ArrowRight,
-  BadgeCheck,
   CalendarCheck,
   CalendarCheck2,
   Check,
@@ -29,7 +28,6 @@ import {
   MessageCircle,
   Phone,
   RefreshCcw,
-  Scan,
   Stethoscope,
   TriangleAlert,
   Users,
@@ -93,19 +91,6 @@ const REQUISITOS = [
   { icono: RefreshCcw, titulo: '1 tratamiento', destacado: 'al año' },
 ]
 
-const BENEFICIOS = [
-  { icono: Stethoscope, titulo: 'Atención por endodoncista', texto: 'Una especialista, no odontología general.' },
-  { icono: Scan, titulo: 'Radiografía en el mismo lugar', texto: 'No tienes que ir a otro lado a tomártela.' },
-  { icono: BadgeCheck, titulo: 'Evaluación gratuita', texto: 'Dura 15 minutos y sales con tu presupuesto.' },
-]
-
-const SENALES = [
-  'Dolor que no se pasa con remedios',
-  'Molestia fuerte al frío o al calor',
-  'La encía hinchada o un "tacho"',
-  'Un diente que se puso oscuro',
-]
-
 const PASOS: { clave: Paso; texto: string }[] = [
   { clave: 'profesional', texto: 'Doctora' },
   { clave: 'documento', texto: 'Tus datos' },
@@ -132,20 +117,22 @@ function Curva({ color = CLARO, invertida = false }: { color?: string; invertida
 
 function Logos() {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <Image src="/logo-dignidad-simbolo.webp" alt="" aria-hidden="true" width={157} height={120} className="h-9 w-auto sm:h-10" />
-      <span>
-        <span className="block text-[14px] font-black leading-none tracking-tight text-white sm:text-[15px]">DIGNIDAD</span>
-        <span className="mt-1 block text-[8.5px] font-extrabold uppercase tracking-[0.18em] text-white/55">Centro Médico y Dental</span>
-      </span>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-6">
+      <div className="flex items-center gap-3">
+        <Image src="/logo-dignidad-simbolo.webp" alt="" aria-hidden="true" width={157} height={120} className="h-11 w-auto sm:h-14" />
+        <span>
+          <span className="block text-[21px] font-black leading-none tracking-tight text-white sm:text-[27px]">DIGNIDAD</span>
+          <span className="mt-1 block text-[8.5px] font-extrabold uppercase tracking-[0.2em] text-white/60 sm:text-[10px]">
+            Centro Médico y Dental
+          </span>
+        </span>
+      </div>
 
-      <span className="mx-0.5 h-8 w-px bg-white/20" aria-hidden="true" />
+      <span className="hidden h-12 w-px bg-white/25 sm:block" aria-hidden="true" />
 
-      {/* El logo de Fonasa es a color sobre blanco: sobre el azul necesita su pastilla,
-          igual que en la web de la clínica. */}
-      <span className="flex items-center rounded-[14px] bg-white px-4 py-2.5 shadow-[0_8px_20px_-8px_rgba(0,0,0,0.65)]">
-        <Image src="/logo-fonasa-horizontal.webp" alt="Fonasa" width={279} height={96} className="h-[26px] w-auto sm:h-[30px]" />
-      </span>
+      {/* Versión blanca del logo, directo sobre el azul, como en los avisos de la
+          clínica. El original es a color sobre blanco y ahí necesitaría una pastilla. */}
+      <Image src="/logo-fonasa-blanco.webp" alt="Fonasa" width={410} height={140} className="h-10 w-auto sm:h-[52px]" />
     </div>
   )
 }
@@ -430,31 +417,27 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
           </div>
 
           {esInfo ? (
-            <div className="mt-5 grid items-center gap-5 lg:grid-cols-[1.25fr_0.75fr]">
+            <div className="mt-6 grid items-center gap-4 lg:grid-cols-[1.15fr_0.85fr]">
               <div>
-                <span className="inline-block rounded-full px-4 py-1.5 text-[13px] font-black text-[#0C2000]" style={{ background: BOTON_LIMA }}>
+                <span
+                  className="inline-block rounded-full px-6 py-2.5 text-[20px] font-black leading-none text-[#0C2000] sm:text-[26px]"
+                  style={{ background: BOTON_LIMA }}
+                >
                   Fonasa
                 </span>
-                <h1 className="mt-2.5 text-[40px] font-black leading-[0.9] tracking-tight text-white sm:text-[56px]">Endodoncia</h1>
-                <p className="mt-1 text-[17px] font-bold text-white/60 sm:text-[22px]">(Tratamiento de conducto)</p>
-                <p className="mt-4 border-l-[4px] pl-4 text-[15.5px] font-semibold leading-relaxed text-white/85 sm:text-[18px]" style={{ borderColor: CIAN }}>
-                  Salva tu diente, <b className="text-white">alivia el dolor</b> y evita su extracción.
+                <h1 className="mt-3 text-[52px] font-black leading-[0.88] tracking-tight text-white sm:text-[76px]">Endodoncia</h1>
+                <p className="mt-1.5 text-[21px] font-bold text-white/65 sm:text-[29px]">(Tratamiento de conducto)</p>
+                <p
+                  className="mt-5 border-l-[5px] pl-4 text-[18px] font-semibold leading-snug text-white/90 sm:text-[23px]"
+                  style={{ borderColor: CIAN }}
+                >
+                  Salva tu diente, <b className="text-white">alivia el dolor</b>
+                  <br className="hidden sm:block" /> y evita su extracción.
                 </p>
-
-                {/* Los motivos van acá arriba, en una línea, para que la pantalla
-                    entre completa sin tener que bajar */}
-                <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-                  {BENEFICIOS.map(({ icono: Icono, titulo }) => (
-                    <li key={titulo} className="flex items-center gap-2 text-[12.5px] font-bold text-white/70">
-                      <Icono className="h-4 w-4 shrink-0" style={{ color: CIAN }} />
-                      {titulo}
-                    </li>
-                  ))}
-                </ul>
               </div>
 
               <div className="flex justify-center lg:justify-end">
-                <Diente ancho="w-[150px] sm:w-[185px]" />
+                <Diente ancho="w-[220px] sm:w-[330px]" />
               </div>
             </div>
           ) : (
@@ -490,33 +473,33 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
             {/* Pantalla 1: de qué se trata */}
             {paso === 'info' && (
               <motion.div key="info" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease: EASE }}>
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
                   {REQUISITOS.map(({ icono: Icono, titulo, destacado }) => (
-                    <div key={destacado} className="flex items-center gap-3.5 rounded-[20px] bg-white px-4 py-4" style={{ boxShadow: SOMBRA_PASTILLA }}>
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]" style={{ backgroundColor: `${CIAN}1A` }}>
-                        <Icono className="h-[22px] w-[22px]" style={{ color: TEAL }} />
+                    <div key={destacado} className="flex items-center gap-4 rounded-[22px] bg-white px-5 py-4" style={{ boxShadow: SOMBRA_PASTILLA }}>
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px]" style={{ backgroundColor: `${CIAN}1A` }}>
+                        <Icono className="h-7 w-7" style={{ color: TEAL }} />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[12.5px] font-bold leading-tight text-slate-500">{titulo}</span>
-                        <span className="block text-[15.5px] font-black leading-tight text-[#071B3A]">{destacado}</span>
+                        <span className="block text-[14px] font-bold leading-tight text-slate-500">{titulo}</span>
+                        <span className="block text-[18px] font-black leading-tight text-[#071B3A]">{destacado}</span>
                       </span>
                     </div>
                   ))}
                 </div>
 
-                <BotonLima onClick={irAAgendar} grande className="mt-5 w-full">
-                  <CalendarCheck2 className="h-6 w-6" />
+                <BotonLima onClick={irAAgendar} grande className="mt-4 w-full sm:mt-5">
+                  <CalendarCheck2 className="h-7 w-7" />
                   Agenda tu evaluación gratuita
-                  <ArrowRight className="h-5 w-5" />
+                  <ArrowRight className="h-6 w-6" />
                 </BotonLima>
 
                 <p className="mt-3 text-center text-[11.5px] font-semibold leading-relaxed text-slate-400">
                   Requisitos definidos por Fonasa. El tratamiento lo indica el dentista y en la evaluación te confirmamos si
-                  calificas.
+                  calificas. ¿Dudas? Toca el chat abajo a la derecha.
                 </p>
 
                 {HAY_VALORES && (
-                  <div className="mt-3 rounded-[22px] bg-white p-5" style={{ boxShadow: SOMBRA_PASTILLA }}>
+                  <div className="mt-4 rounded-[22px] bg-white p-5" style={{ boxShadow: SOMBRA_PASTILLA }}>
                     <p className="text-[16px] font-black text-[#071B3A]">Valores con convenio Fonasa</p>
                     <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
                       {VALORES_FONASA.filter((v) => v.valor !== null).map((v) => (
@@ -537,31 +520,6 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                     <p className="mt-3 text-[11.5px] font-semibold leading-relaxed text-slate-400">{NOTA_VALORES}</p>
                   </div>
                 )}
-
-                {/* Señales: en una fila de etiquetas, no en lista, para no alargar */}
-                <div className="mt-3 rounded-[22px] bg-white px-5 py-4" style={{ boxShadow: SOMBRA_PASTILLA }}>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-                    <span className="flex items-center gap-2.5">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px]" style={{ backgroundColor: `${CIAN}1A` }}>
-                        <Stethoscope className="h-[19px] w-[19px]" style={{ color: TEAL }} />
-                      </span>
-                      <span className="text-[14px] font-black leading-tight text-[#071B3A]">
-                        ¿Cómo sé si
-                        <br className="hidden sm:block" /> necesito una?
-                      </span>
-                    </span>
-                    {SENALES.map((s2) => (
-                      <span
-                        key={s2}
-                        className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold text-slate-600"
-                        style={{ backgroundColor: CLARO }}
-                      >
-                        <BadgeCheck size={14} className="shrink-0" style={{ color: LIMA_OSCURO }} />
-                        {s2}
-                      </span>
-                    ))}
-                  </div>
-                </div>
               </motion.div>
             )}
 

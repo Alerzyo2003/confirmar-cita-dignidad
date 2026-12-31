@@ -35,6 +35,22 @@ const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
+    id: 'necesito',
+    pregunta: '¿Cómo sé si necesito una?',
+    respuesta: [
+      'Las señales más comunes: dolor que no se pasa con remedios, molestia fuerte al frío o al calor, la encía hinchada o un "tacho", o un diente que se puso oscuro.',
+      'Con cualquiera de esas, la evaluación te aclara qué está pasando. Es gratis y dura 15 minutos.',
+    ],
+  },
+  {
+    id: 'por-que-aca',
+    pregunta: '¿Por qué atenderme ahí?',
+    respuesta: [
+      'El tratamiento lo hace una endodoncista, que es la especialista en conductos, no odontología general.',
+      'Y la radiografía se toma en la misma clínica, así que no tienes que ir a otro lado ni volver otro día.',
+    ],
+  },
+  {
     id: 'fonasa',
     pregunta: '¿Cómo funciona con mi Fonasa?',
     respuesta: [

@@ -130,9 +130,12 @@ function Logos() {
 
       <span className="hidden h-12 w-px bg-white/25 sm:block" aria-hidden="true" />
 
-      {/* Versión blanca del logo, directo sobre el azul, como en los avisos de la
-          clínica. El original es a color sobre blanco y ahí necesitaría una pastilla. */}
-      <Image src="/logo-fonasa-blanco.webp" alt="Fonasa" width={410} height={140} className="h-10 w-auto sm:h-[52px]" />
+      {/* El logo de Fonasa es a color sobre blanco y las figuras se distinguen por
+          color: repintado en blanco se funden en una mancha. Por eso va en su
+          versión original, sobre una pastilla blanca, como en la web de la clínica. */}
+      <span className="flex items-center rounded-[16px] bg-white px-4 py-2.5 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.7)]">
+        <Image src="/logo-fonasa-horizontal.webp" alt="Fonasa" width={279} height={96} className="h-[30px] w-auto sm:h-[38px]" />
+      </span>
     </div>
   )
 }
@@ -419,13 +422,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
           {esInfo ? (
             <div className="mt-6 grid items-center gap-4 lg:grid-cols-[1.15fr_0.85fr]">
               <div>
-                <span
-                  className="inline-block rounded-full px-6 py-2.5 text-[20px] font-black leading-none text-[#0C2000] sm:text-[26px]"
-                  style={{ background: BOTON_LIMA }}
-                >
-                  Fonasa
-                </span>
-                <h1 className="mt-3 text-[52px] font-black leading-[0.88] tracking-tight text-white sm:text-[76px]">Endodoncia</h1>
+                <h1 className="text-[52px] font-black leading-[0.88] tracking-tight text-white sm:text-[76px]">Endodoncia</h1>
                 <p className="mt-1.5 text-[21px] font-bold text-white/65 sm:text-[29px]">(Tratamiento de conducto)</p>
                 <p
                   className="mt-5 border-l-[5px] pl-4 text-[18px] font-semibold leading-snug text-white/90 sm:text-[23px]"
@@ -500,18 +497,21 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
 
                 {HAY_VALORES && (
                   <div className="mt-4 rounded-[22px] bg-white p-5" style={{ boxShadow: SOMBRA_PASTILLA }}>
-                    <p className="text-[16px] font-black text-[#071B3A]">Valores con convenio Fonasa</p>
+                    <p className="text-[17px] font-black text-[#071B3A]">Lo que pagas con tu bono</p>
+                    <p className="mt-0.5 text-[12.5px] font-bold text-slate-500">
+                      Depende de cuántas raíces tiene el diente. El resto lo paga Fonasa directamente a la clínica.
+                    </p>
                     <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
-                      {VALORES_FONASA.filter((v) => v.valor !== null).map((v) => (
-                        <div key={v.etiqueta} className="rounded-[16px] px-4 py-3.5" style={{ backgroundColor: CLARO }}>
-                          <span className="block text-[13px] font-black text-[#071B3A]">{v.etiqueta}</span>
+                      {VALORES_FONASA.filter((v) => v.copago !== null).map((v) => (
+                        <div key={v.codigo} className="rounded-[18px] px-4 py-3.5" style={{ backgroundColor: CLARO }}>
+                          <span className="block text-[13.5px] font-black text-[#071B3A]">{v.etiqueta}</span>
                           <span className="block text-[11.5px] font-bold text-slate-500">{v.detalle}</span>
-                          <span className="mt-2 block text-[20px] font-black leading-none" style={{ color: GREEN }}>
-                            {formatearPesos(v.valor as number)}
+                          <span className="mt-2 block text-[24px] font-black leading-none" style={{ color: GREEN }}>
+                            {formatearPesos(v.copago as number)}
                           </span>
-                          {v.valorConRx != null && (
+                          {v.total != null && (
                             <span className="mt-1 block text-[11px] font-bold text-slate-400">
-                              {formatearPesos(v.valorConRx)} con radiografías
+                              Valor total {formatearPesos(v.total)} · Fonasa cubre el resto
                             </span>
                           )}
                         </div>
@@ -549,7 +549,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                               setError('')
                               setMarcada(p)
                             }}
-                            className="relative flex items-center gap-4 rounded-[26px] bg-white p-4 text-left transition"
+                            className="relative flex items-center gap-4 rounded-[28px] bg-white p-4 text-left transition sm:p-5"
                             style={{
                               boxShadow: elegida
                                 ? `0 0 0 3px ${CIAN}, 0 0 0 9px rgba(34,179,207,0.18), 0 18px 36px -20px rgba(7,27,58,0.6)`
@@ -560,13 +560,13 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                               <Image
                                 src={p.foto}
                                 alt={`Dra. ${nombreCorto(p)}`}
-                                width={160}
-                                height={160}
-                                className="h-[112px] w-[112px] shrink-0 rounded-[20px] object-cover sm:h-[132px] sm:w-[132px]"
+                                width={220}
+                                height={220}
+                                className="h-[132px] w-[132px] shrink-0 rounded-[22px] object-cover sm:h-[176px] sm:w-[176px]"
                               />
                             ) : (
                               <span
-                                className="flex h-[112px] w-[112px] shrink-0 items-center justify-center rounded-[20px] text-[36px] font-black text-white sm:h-[132px] sm:w-[132px]"
+                                className="flex h-[132px] w-[132px] shrink-0 items-center justify-center rounded-[22px] text-[44px] font-black text-white sm:h-[176px] sm:w-[176px]"
                                 style={{ background: AZUL_DEGRADADO }}
                               >
                                 {p.nombre.trim().charAt(0)}
@@ -577,9 +577,9 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                               <span className="block text-[19px] font-black leading-tight tracking-tight text-[#071B3A] sm:text-[21px]">
                                 Dra. {nombreCorto(p)}
                               </span>
-                              <span className="mt-1 block text-[13.5px] font-bold text-slate-500">Endodoncista</span>
+                              <span className="mt-1.5 block text-[14.5px] font-bold text-slate-500">Endodoncista</span>
                               <span
-                                className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-extrabold"
+                                className="mt-3 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-extrabold"
                                 style={{ backgroundColor: `${CIAN}1A`, color: '#0A7A91' }}
                               >
                                 <Stethoscope size={14} /> Tratamiento de conducto

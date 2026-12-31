@@ -1,18 +1,18 @@
 // ──────────────────────────────────────────────────────────────────────────────
-// VALORES DE LA LANDING DE FONASA  (app/fonasa)
+// VALORES DEL BONO PAD DE ENDODONCIA  (app/fonasa)
 //
-// Mientras `valor` esté en null, la sección de precios NO se muestra: la página
-// habla del convenio y de la evaluación gratuita, sin cifras. Apenas completes
-// los montos, la sección aparece sola.
+// Son valores establecidos por Fonasa, no precios de la clínica: por eso se
+// pueden publicar. El paciente paga el copago; el resto lo paga Fonasa
+// directamente a la clínica.
 //
-// Política de la clínica: solo se publican valores establecidos (como los del
-// arancel Fonasa). Todo lo demás queda sujeto a la evaluación del profesional.
+// Arancel Fonasa 2026 (verificado en fonasa.gob.cl):
+//   2503004 unirradicular  · total $133.420 · copago $80.050
+//   2503005 birradicular   · total $167.290 · copago $100.370
+//   2503006 multirradicular· total $184.200 · copago $110.520
 //
-// Referencia de lo que HOY está cargado en el arancel de la clínica, categoría
-// "ACCIONES DE ENDODONCIA O TRATAMIENTO DE CONDUCTO" (revisar antes de publicar):
-//   Anterior / unirradicular (Fonasa 2503004) ... $122.920  ·  con 3 Rx $133.420
-//   Premolar / birradicular  (Fonasa 2503005) ... $157.790  ·  con 3 Rx $167.290
-//   Molar / multirradicular  (Fonasa 2503006) ... $173.700  ·  con 3 Rx $184.200
+// Fonasa actualiza el arancel cada año: revisar estos montos en enero. Si se
+// ponen todos los copagos en null, la sección de precios desaparece sola y la
+// página vuelve a hablar solo del convenio.
 // ──────────────────────────────────────────────────────────────────────────────
 
 export type ValorFonasa = {
@@ -20,22 +20,30 @@ export type ValorFonasa = {
   etiqueta: string
   /** Qué dientes son, en palabras simples */
   detalle: string
-  /** Monto en pesos. null = no se publica todavía */
-  valor: number | null
-  /** Monto incluyendo las radiografías del tratamiento. null = no se publica */
-  valorConRx?: number | null
+  /** Código del arancel */
+  codigo: string
+  /** Lo que paga el paciente. null = no se publica */
+  copago: number | null
+  /** Valor total de la prestación (lo que cubre entre el paciente y Fonasa) */
+  total: number | null
 }
 
 export const VALORES_FONASA: ValorFonasa[] = [
-  { etiqueta: 'Dientes de adelante', detalle: 'Incisivos y caninos (una raíz)', valor: null, valorConRx: null },
-  { etiqueta: 'Premolares', detalle: 'Los de la mitad (dos raíces)', valor: null, valorConRx: null },
-  { etiqueta: 'Molares', detalle: 'Las muelas (varias raíces)', valor: null, valorConRx: null },
+  { etiqueta: 'Dientes de adelante', detalle: 'Incisivos y caninos (una raíz)', codigo: '2503004', copago: 80050, total: 133420 },
+  { etiqueta: 'Premolares', detalle: 'Los de la mitad (dos raíces)', codigo: '2503005', copago: 100370, total: 167290 },
+  { etiqueta: 'Molares', detalle: 'Las muelas (varias raíces)', codigo: '2503006', copago: 110520, total: 184200 },
 ]
 
-/** Nota al pie de la tabla de valores. Cámbiala si el convenio cambia. */
 export const NOTA_VALORES =
-  'Valores del arancel Fonasa para tratamiento de conducto. El valor final de tu caso te lo confirma la endodoncista en la evaluación, que es gratuita.'
+  'Copagos del arancel Fonasa 2026. El bono incluye el examen, las 3 radiografías obligatorias, el tratamiento y la tapadura. Qué tipo de endodoncia necesitas lo determina la endodoncista en la evaluación, que es gratuita.'
 
-export const HAY_VALORES = VALORES_FONASA.some((v) => v.valor !== null)
+export const HAY_VALORES = VALORES_FONASA.some((v) => v.copago !== null)
 
 export const formatearPesos = (monto: number) => '$' + monto.toLocaleString('es-CL')
+
+/** Rango de copagos, para el chat y los textos cortos */
+export const RANGO_COPAGO = (() => {
+  const montos = VALORES_FONASA.map((v) => v.copago).filter((m): m is number => m !== null)
+  if (montos.length === 0) return null
+  return { minimo: Math.min(...montos), maximo: Math.max(...montos) }
+})()

@@ -10,6 +10,24 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { MessageCircle, Send, X } from 'lucide-react'
 import { WHATSAPP_CLINICA_LABEL, enlaceWhatsApp } from '../_components/Marca'
+import { RANGO_COPAGO, VALORES_FONASA, formatearPesos } from './valores'
+
+// Los copagos del bono PAD son valores definidos por Fonasa, así que el chat
+// los puede dar. Si algún día se vacían en valores.ts, las respuestas vuelven
+// solas a hablar solo de la evaluación gratuita.
+const detalleCopagos = VALORES_FONASA.filter((v) => v.copago !== null)
+  .map((v) => `${v.etiqueta.toLowerCase()} ${formatearPesos(v.copago as number)}`)
+  .join(', ')
+
+const respuestaValor = RANGO_COPAGO
+  ? [
+      `Con el bono PAD de Fonasa el copago está definido: va entre ${formatearPesos(RANGO_COPAGO.minimo)} y ${formatearPesos(RANGO_COPAGO.maximo)}, según cuántas raíces tenga el diente (${detalleCopagos}). El resto lo paga Fonasa directo a la clínica.`,
+      'Ese valor incluye el examen, las 3 radiografías obligatorias, el tratamiento y la tapadura. Cuál de los tres te corresponde lo determina la endodoncista en la evaluación, que es gratuita.',
+    ]
+  : [
+      'La evaluación es gratuita y ahí mismo te entregamos el presupuesto por escrito.',
+      'El valor depende de qué diente es y cuántas raíces tiene, por eso la endodoncista necesita verte y tomar una radiografía antes de darte una cifra.',
+    ]
 
 const NAVY = '#071B3A'
 const TEAL = '#0A9BB8'
@@ -61,10 +79,7 @@ const PREGUNTAS: Pregunta[] = [
   {
     id: 'valor',
     pregunta: '¿Cuánto me va a costar?',
-    respuesta: [
-      'La evaluación es gratuita y ahí mismo te entregamos el presupuesto por escrito.',
-      'El valor depende de qué diente es y cuántas raíces tiene, por eso la endodoncista necesita verte y tomar una radiografía antes de darte una cifra. No cobramos nada por esa evaluación.',
-    ],
+    respuesta: respuestaValor,
   },
   {
     id: 'sesiones',

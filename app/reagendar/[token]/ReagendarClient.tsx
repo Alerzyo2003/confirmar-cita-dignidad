@@ -95,7 +95,7 @@ export default function ReagendarClient({ token }: { token: string }) {
 
   return (
     <main className={`${mainFont.className} relative h-[100dvh] w-full overflow-hidden bg-[#071B3A]`}>
-      <div aria-hidden="true" className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/fondo-agendar.png')" }} />
+      <div aria-hidden="true" className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/fondo-agendar.webp')" }} />
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[#071B3A]/[0.16]" />
       <div
         aria-hidden="true"

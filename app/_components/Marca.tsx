@@ -65,7 +65,7 @@ export function BrandBar() {
 // la tarjeta pegada a la derecha se ve desbalanceado en pantallas grandes.
 export function FondoClinica({
   children,
-  imagen = '/fondo-agendar.png',
+  imagen = '/fondo-agendar.webp',
   centrado = false,
 }: {
   children: ReactNode

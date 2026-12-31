@@ -53,8 +53,9 @@ export default function PrivacidadPage() {
             <p>También los entregamos cuando la ley nos obliga.</p>
           </Bloque>
 
-          <Bloque titulo="Medición de visitas">
-            <p>Esta página usa el píxel de Meta (Facebook) para medir visitas. Meta recibe la dirección de la página que abres y datos técnicos de tu navegador. Las páginas para confirmar o cambiar tu hora no lo usan.</p>
+          <Bloque titulo="Medición de visitas y anuncios">
+            <p>Esta página usa el píxel de Meta (Facebook) para medir visitas y saber si nuestros anuncios funcionan. Meta recibe la dirección de la página que abres, datos técnicos de tu navegador y, si pides una hora desde la página de Fonasa, el aviso de que se envió una solicitud, sin tu nombre, documento, teléfono ni correo. Las páginas para confirmar o cambiar tu hora no lo usan.</p>
+            <p>En tu solicitud guardamos desde qué página la hiciste y si llegaste por un anuncio.</p>
           </Bloque>
 
           <Bloque titulo="Cuánto tiempo los guardamos">

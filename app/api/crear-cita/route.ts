@@ -4,6 +4,7 @@ import { buscarPacientePorDocumento, rutParaGuardar } from '@/lib/rutPacientes'
 import { DEMASIADOS_INTENTOS, dentroDelLimite } from '@/lib/limiteIntentos'
 import { EMAIL_VALIDO, enviarAvisoSolicitudPendiente } from '@/lib/correo/solicitudWeb'
 import { VERSION_PRIVACIDAD } from '@/lib/privacidad'
+import { motivoReserva, origenReserva } from '@/lib/origenReserva'
 
 export const maxDuration = 60
 
@@ -17,7 +18,8 @@ export async function POST(req: Request) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     )
 
-    const { documento, pacienteNuevo, profesionalId, fecha, hora, esOtroDocumento, email, aceptaPrivacidad } = await req.json()
+    const { documento, pacienteNuevo, profesionalId, fecha, hora, esOtroDocumento, email, aceptaPrivacidad, pagina, desdeMeta } = await req.json()
+    const origen = origenReserva(pagina, desdeMeta)
 
     if (aceptaPrivacidad !== true) {
       return NextResponse.json({ error: 'Para agendar debes aceptar el aviso de privacidad. Recarga la página e intenta de nuevo.' }, { status: 400 })
@@ -127,7 +129,8 @@ export async function POST(req: Request) {
         profesional_id: profesionalId,
         inicio: inicioTimestamp,
         fin: finTimestamp,
-        motivo: 'Evaluación (Agendamiento Online)',
+        motivo: motivoReserva(origen),
+        origen,
         estado: 'programada',
         estado_confirmacion: 'pendiente',
         correo_web: correoWeb

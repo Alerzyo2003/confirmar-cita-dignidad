@@ -54,6 +54,7 @@ import {
 import { fuenteMarca } from '../_components/fuente'
 import { fotoPublica, iniciales, nombrePublico } from '@/lib/equipo'
 import { esProfesionalPublico } from '@/lib/profesionalesOcultos'
+import { vieneDeMeta } from '@/lib/origenReserva'
 
 const scriptFont = Dancing_Script({ subsets: ['latin'], display: 'swap' })
 
@@ -251,6 +252,8 @@ export default function AgendarClient() {
           esOtroDocumento,
           aceptaPrivacidad,
           email: pacienteEncontrado.esNuevo ? (pacienteEncontrado.email || '') : correoAviso.trim().toLowerCase(),
+          pagina: 'agendar',
+          desdeMeta: vieneDeMeta(window.location.search),
         }),
       })
       if (!res.ok) {

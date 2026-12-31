@@ -7,6 +7,14 @@ import { usePathname } from 'next/navigation'
 const PIXEL = '430028382982064'
 const PAGINAS = ['/', '/agendar', '/fonasa']
 
+// Le dice a Meta que se envió una solicitud de hora, para que mida qué anuncios traen reservas.
+// Va sin datos: ni nombre, ni RUT, ni doctora, ni hora. Si el píxel está bloqueado, no pasa nada.
+export function avisarReservaAMeta() {
+  try {
+    ;(window as unknown as { fbq?: (...args: string[]) => void }).fbq?.('track', 'Lead')
+  } catch {}
+}
+
 export default function PixelMeta() {
   if (!PAGINAS.includes(usePathname())) return null
   return (

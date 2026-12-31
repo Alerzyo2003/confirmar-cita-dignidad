@@ -58,6 +58,8 @@ import {
   LucesEncabezado,
   SOMBRA_PASTILLA,
 } from '../_components/Flujo'
+import { avisarReservaAMeta } from '../_components/PixelMeta'
+import { vieneDeMeta } from '@/lib/origenReserva'
 import type { Endodoncista } from './endodoncistas'
 import { HAY_VALORES, RANGO_COPAGO, VALORES_FONASA, formatearPesos } from './valores'
 
@@ -251,12 +253,15 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
           esOtroDocumento,
           aceptaPrivacidad,
           email: paciente.esNuevo ? paciente.email || '' : correoAviso.trim().toLowerCase(),
+          pagina: 'fonasa',
+          desdeMeta: vieneDeMeta(window.location.search),
         }),
       })
       if (!res.ok) {
         const data = await res.json()
         throw new Error(data.error || 'Error al agendar')
       }
+      avisarReservaAMeta()
       setPaso('exito')
     } catch (err) {
       setError(

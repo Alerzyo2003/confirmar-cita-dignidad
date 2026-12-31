@@ -29,7 +29,6 @@ import {
   Phone,
   RefreshCcw,
   Stethoscope,
-  TriangleAlert,
   Users,
 } from 'lucide-react'
 import {
@@ -44,19 +43,23 @@ import {
   WHATSAPP_CLINICA_LABEL,
   enlaceWhatsApp,
 } from '../_components/Marca'
+import {
+  AZUL_DEGRADADO,
+  Aviso,
+  BORDER,
+  BotonLima,
+  CIAN,
+  CLARO,
+  Curva,
+  EASE,
+  IndicadorPasos,
+  LIMA_OSCURO,
+  LogoDignidad,
+  LucesEncabezado,
+  SOMBRA_PASTILLA,
+} from '../_components/Flujo'
 import type { Endodoncista } from './endodoncistas'
 import { HAY_VALORES, RANGO_COPAGO, VALORES_FONASA, formatearPesos } from './valores'
-
-const BORDER = '#E3EAF2'
-const LIMA = '#A3E635'
-const LIMA_OSCURO = '#7FBF2E'
-const CIAN = '#22B3CF'
-const CLARO = '#F1F7FD'
-const EASE = [0.22, 1, 0.36, 1] as const
-
-const AZUL_DEGRADADO = 'linear-gradient(130deg, #061730 0%, #0A2347 42%, #0E3464 72%, #10457F 100%)'
-const BOTON_LIMA = `linear-gradient(135deg, ${LIMA} 0%, ${LIMA_OSCURO} 100%)`
-const SOMBRA_PASTILLA = '0 14px 30px -18px rgba(7,27,58,0.5)'
 
 const DURACION_EVALUACION_MIN = 15
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -77,7 +80,7 @@ function fechaLarga(fecha: string) {
 }
 
 /** El nombre con que la conocen los pacientes lo arma endodoncistas.ts */
-const nombreCorto = (p: Profesional) => p.nombreCorto
+const nombreCorto = (p: Profesional) => p.nombrePublico
 
 // Requisitos del Bono PAD dental definidos por Fonasa (tramos B, C y D, de 12 a
 // 34 años 11 meses 29 días, un bono por beneficiario al año calendario).
@@ -96,33 +99,10 @@ const PASOS: { clave: Paso; texto: string }[] = [
 const inputClass =
   'w-full rounded-[16px] border bg-white px-4 py-3.5 text-[15px] font-bold text-[#071B3A] outline-none transition placeholder:font-semibold placeholder:text-slate-400 focus:border-[#0A9BB8]'
 
-/** Curva de transición entre el azul del encabezado y el cuerpo claro */
-function Curva({ color = CLARO, invertida = false }: { color?: string; invertida?: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={`absolute left-0 h-7 w-full sm:h-11 ${invertida ? 'top-[-1px] rotate-180' : 'bottom-[-1px]'}`}
-      viewBox="0 0 1440 72"
-      preserveAspectRatio="none"
-      fill={color}
-    >
-      <path d="M0 40 C 240 90, 480 -10, 720 30 S 1200 80, 1440 24 V72 H0 Z" />
-    </svg>
-  )
-}
-
 function Logos() {
   return (
     <div className="flex items-center gap-3 sm:gap-6">
-      <div className="flex items-center gap-2.5 sm:gap-3">
-        <Image src="/logo-dignidad-simbolo.webp" alt="" aria-hidden="true" width={157} height={120} className="h-8 w-auto sm:h-12" />
-        <span>
-          <span className="block text-[15px] font-black leading-none tracking-tight text-white sm:text-[23px]">DIGNIDAD</span>
-          <span className="mt-0.5 block text-[7px] font-extrabold uppercase tracking-[0.18em] text-white/60 sm:mt-1 sm:text-[10px]">
-            Centro Médico y Dental
-          </span>
-        </span>
-      </div>
+      <LogoDignidad />
 
       <span className="h-8 w-px bg-white/25 sm:h-12" aria-hidden="true" />
 
@@ -149,51 +129,6 @@ function Diente({ ancho = 'w-[160px] sm:w-[220px]' }: { ancho?: string }) {
         className={`h-auto ${ancho} drop-shadow-[0_20px_34px_rgba(0,0,0,0.4)]`}
       />
     </div>
-  )
-}
-
-function Aviso({ children, tono = 'info' }: { children: React.ReactNode; tono?: 'info' | 'alerta' }) {
-  const color = tono === 'alerta' ? AMBER : TEAL
-  return (
-    <p
-      className="flex items-start gap-2 rounded-[16px] border px-4 py-3.5 text-[13px] font-semibold leading-relaxed text-[#071B3A]"
-      style={{ borderColor: `${color}55`, backgroundColor: `${color}12` }}
-    >
-      {tono === 'alerta' ? (
-        <TriangleAlert size={17} className="mt-0.5 shrink-0" style={{ color }} />
-      ) : (
-        <MessageCircle size={17} className="mt-0.5 shrink-0" style={{ color }} />
-      )}
-      <span>{children}</span>
-    </p>
-  )
-}
-
-function BotonLima({
-  children,
-  onClick,
-  disabled,
-  grande = false,
-  className = '',
-}: {
-  children: React.ReactNode
-  onClick: () => void
-  disabled?: boolean
-  grande?: boolean
-  className?: string
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={`flex items-center justify-center gap-2.5 rounded-full font-black text-[#0C2000] transition hover:brightness-[1.06] disabled:opacity-45 disabled:hover:brightness-100 ${
-        grande ? 'py-3.5 text-[16.5px] sm:py-[18px] sm:text-[20px]' : 'py-3.5 text-[15.5px]'
-      } ${className}`}
-      style={{ background: BOTON_LIMA, boxShadow: '0 16px 34px -16px rgba(127,191,46,0.95)' }}
-    >
-      {children}
-    </button>
   )
 }
 
@@ -344,7 +279,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
     } else if (paso === 'profesional') setPaso('info')
   }
 
-  const nombreProfesional = profesional ? `Dra. ${nombreCorto(profesional)}` : ''
+  const nombreProfesional = profesional ? `${nombreCorto(profesional)}` : ''
   const esInfo = paso === 'info'
   const indiceActual = PASOS.findIndex((p) => p.clave === paso)
 
@@ -361,52 +296,14 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
     <>
       {/* ── Encabezado azul ────────────────────────────────────────── */}
       <div className="relative overflow-hidden" style={{ background: AZUL_DEGRADADO }}>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-[480px] w-[480px] rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(34,179,207,0.35) 0%, rgba(7,27,58,0) 68%)' }}
-        />
-        <svg aria-hidden="true" className="pointer-events-none absolute right-0 top-0 h-full w-[60%]" viewBox="0 0 600 400" preserveAspectRatio="none">
-          <path d="M600 0 C 420 60, 330 150, 600 250 V0 Z" fill="rgba(34,179,207,0.10)" />
-          <path d="M600 40 C 440 110, 380 190, 600 300" stroke="rgba(34,179,207,0.45)" strokeWidth="2" fill="none" />
-        </svg>
+        <LucesEncabezado />
 
         <div className={`relative px-5 sm:px-7 ${esInfo ? 'pb-9 pt-4 sm:pb-10 sm:pt-5' : 'pb-10 pt-4 sm:pb-12 sm:pt-5'}`}>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Logos />
 
             {!esInfo && paso !== 'exito' && (
-              <ol className="flex items-center gap-2">
-                {PASOS.map((p, i) => {
-                  const hecho = i < indiceActual
-                  const activo = i === indiceActual
-                  return (
-                    <li key={p.clave} className="flex items-center gap-2">
-                      <span className="flex flex-col items-center gap-1">
-                        <span
-                          className="flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-black transition"
-                          style={
-                            hecho
-                              ? { backgroundColor: CIAN, color: '#06243A' }
-                              : activo
-                                ? { backgroundColor: '#fff', color: NAVY, boxShadow: '0 0 0 4px rgba(34,179,207,0.25)' }
-                                : { backgroundColor: 'rgba(255,255,255,0.12)', color: 'rgba(255,255,255,0.5)' }
-                          }
-                        >
-                          {hecho ? <Check size={14} strokeWidth={3} /> : i + 1}
-                        </span>
-                        <span
-                          className="hidden whitespace-nowrap text-[9.5px] font-extrabold uppercase tracking-wide sm:block"
-                          style={{ color: activo ? '#fff' : hecho ? '#8BE0F2' : 'rgba(255,255,255,0.4)' }}
-                        >
-                          {p.texto}
-                        </span>
-                      </span>
-                      {i < PASOS.length - 1 && <span className="mb-4 h-px w-6 bg-white/25 sm:w-10" />}
-                    </li>
-                  )
-                })}
-              </ol>
+              <IndicadorPasos pasos={PASOS.map((p) => p.texto)} actual={indiceActual} />
             )}
           </div>
 
@@ -549,7 +446,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                             {p.foto ? (
                               <Image
                                 src={p.foto}
-                                alt={`Dra. ${nombreCorto(p)}`}
+                                alt={`${nombreCorto(p)}`}
                                 width={220}
                                 height={220}
                                 className="h-[104px] w-[104px] shrink-0 rounded-[18px] object-cover sm:h-[176px] sm:w-[176px] sm:rounded-[22px]"
@@ -565,7 +462,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
 
                             <span className="min-w-0 flex-1 pr-7">
                               <span className="block text-[19px] font-black leading-tight tracking-tight text-[#071B3A] sm:text-[21px]">
-                                Dra. {nombreCorto(p)}
+                                {nombreCorto(p)}
                               </span>
                               <span className="mt-1 block text-[12.5px] font-bold text-slate-500 sm:mt-1.5 sm:text-[14.5px]">Endodoncista</span>
                               <span

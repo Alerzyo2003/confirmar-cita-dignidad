@@ -73,7 +73,7 @@ const PREGUNTAS: Pregunta[] = [
     pregunta: '¿Cómo funciona con mi Fonasa?',
     respuesta: [
       'Tenemos convenio con Fonasa para el Bono PAD dental y lo usamos para las endodoncias.',
-      'Solo necesitas tu RUT y estar al día en Fonasa. El bono se gestiona en la clínica, no tienes que ir a comprarlo antes.',
+      'Solo necesitas tu RUT y estar al día en Fonasa. El bono lo puedes comprar en la misma clínica, no tienes que ir antes a Fonasa.',
     ],
   },
   {

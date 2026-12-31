@@ -323,7 +323,7 @@ export default function AgendarClient() {
       <div
         aria-hidden="true"
         className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/fondo-agendar.png')" }}
+        style={{ backgroundImage: "url('/fondo-agendar.webp')" }}
       />
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[#071B3A]/[0.16]" />
       <div

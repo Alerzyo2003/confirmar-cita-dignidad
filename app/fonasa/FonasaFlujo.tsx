@@ -45,7 +45,7 @@ import {
   enlaceWhatsApp,
 } from '../_components/Marca'
 import type { Endodoncista } from './endodoncistas'
-import { HAY_VALORES, NOTA_VALORES, VALORES_FONASA, formatearPesos } from './valores'
+import { HAY_VALORES, RANGO_COPAGO, VALORES_FONASA, formatearPesos } from './valores'
 
 const BORDER = '#E3EAF2'
 const LIMA = '#A3E635'
@@ -76,12 +76,8 @@ function fechaLarga(fecha: string) {
   return `${DIAS_LARGOS[diaSemana]} ${d} de ${MESES[m - 1]}`
 }
 
-const capitalizar = (texto: string) =>
-  texto.trim().replace(/\s+/g, ' ').toLowerCase().replace(/(^|\s|-)([a-záéíóúñ])/g, (_, sep, letra) => sep + letra.toUpperCase())
-
-/** Las fichas traen nombres largos ("NATALIA PAZ   ÁLVAREZ MONTECINOS"): en las
- *  tarjetas se usa el nombre con que la conocen los pacientes. */
-const nombreCorto = (p: Profesional) => `${capitalizar(p.nombre.split(' ')[0])} ${capitalizar(p.apellido.trim().split(/\s+/)[0])}`
+/** El nombre con que la conocen los pacientes lo arma endodoncistas.ts */
+const nombreCorto = (p: Profesional) => p.nombreCorto
 
 // Requisitos del Bono PAD dental definidos por Fonasa (tramos B, C y D, de 12 a
 // 34 años 11 meses 29 días, un bono por beneficiario al año calendario).
@@ -117,25 +113,20 @@ function Curva({ color = CLARO, invertida = false }: { color?: string; invertida
 
 function Logos() {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-6">
-      <div className="flex items-center gap-3">
-        <Image src="/logo-dignidad-simbolo.webp" alt="" aria-hidden="true" width={157} height={120} className="h-11 w-auto sm:h-14" />
+    <div className="flex items-center gap-3 sm:gap-6">
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        <Image src="/logo-dignidad-simbolo.webp" alt="" aria-hidden="true" width={157} height={120} className="h-8 w-auto sm:h-12" />
         <span>
-          <span className="block text-[21px] font-black leading-none tracking-tight text-white sm:text-[27px]">DIGNIDAD</span>
-          <span className="mt-1 block text-[8.5px] font-extrabold uppercase tracking-[0.2em] text-white/60 sm:text-[10px]">
+          <span className="block text-[15px] font-black leading-none tracking-tight text-white sm:text-[23px]">DIGNIDAD</span>
+          <span className="mt-0.5 block text-[7px] font-extrabold uppercase tracking-[0.18em] text-white/60 sm:mt-1 sm:text-[10px]">
             Centro Médico y Dental
           </span>
         </span>
       </div>
 
-      <span className="hidden h-12 w-px bg-white/25 sm:block" aria-hidden="true" />
+      <span className="h-8 w-px bg-white/25 sm:h-12" aria-hidden="true" />
 
-      {/* El logo de Fonasa es a color sobre blanco y las figuras se distinguen por
-          color: repintado en blanco se funden en una mancha. Por eso va en su
-          versión original, sobre una pastilla blanca, como en la web de la clínica. */}
-      <span className="flex items-center rounded-[16px] bg-white px-4 py-2.5 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.7)]">
-        <Image src="/logo-fonasa-horizontal.webp" alt="Fonasa" width={279} height={96} className="h-[30px] w-auto sm:h-[38px]" />
-      </span>
+      <Image src="/logo-fonasa.webp" alt="Fonasa" width={439} height={150} className="h-7 w-auto sm:h-11" />
     </div>
   )
 }
@@ -197,7 +188,7 @@ function BotonLima({
       onClick={onClick}
       disabled={disabled}
       className={`flex items-center justify-center gap-2.5 rounded-full font-black text-[#0C2000] transition hover:brightness-[1.06] disabled:opacity-45 disabled:hover:brightness-100 ${
-        grande ? 'py-[18px] text-[18px] sm:py-5 sm:text-[21px]' : 'py-4 text-[16px]'
+        grande ? 'py-3.5 text-[16.5px] sm:py-[18px] sm:text-[20px]' : 'py-3.5 text-[15.5px]'
       } ${className}`}
       style={{ background: BOTON_LIMA, boxShadow: '0 16px 34px -16px rgba(127,191,46,0.95)' }}
     >
@@ -380,7 +371,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
           <path d="M600 40 C 440 110, 380 190, 600 300" stroke="rgba(34,179,207,0.45)" strokeWidth="2" fill="none" />
         </svg>
 
-        <div className={`relative px-5 sm:px-8 ${esInfo ? 'pb-12 pt-5 sm:pb-14 sm:pt-6' : 'pb-12 pt-5 sm:pb-14 sm:pt-5'}`}>
+        <div className={`relative px-5 sm:px-7 ${esInfo ? 'pb-9 pt-4 sm:pb-10 sm:pt-5' : 'pb-10 pt-4 sm:pb-12 sm:pt-5'}`}>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Logos />
 
@@ -420,12 +411,12 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
           </div>
 
           {esInfo ? (
-            <div className="mt-6 grid items-center gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-              <div>
-                <h1 className="text-[52px] font-black leading-[0.88] tracking-tight text-white sm:text-[76px]">Endodoncia</h1>
-                <p className="mt-1.5 text-[21px] font-bold text-white/65 sm:text-[29px]">(Tratamiento de conducto)</p>
+            <div className="mt-4 flex items-center gap-3 sm:gap-5">
+              <div className="min-w-0 flex-1">
+                <h1 className="text-[40px] font-black leading-[0.88] tracking-tight text-white sm:text-[56px]">Endodoncia</h1>
+                <p className="mt-1 text-[16px] font-bold text-white/65 sm:text-[23px]">(Tratamiento de conducto)</p>
                 <p
-                  className="mt-5 border-l-[5px] pl-4 text-[18px] font-semibold leading-snug text-white/90 sm:text-[23px]"
+                  className="mt-3 border-l-[4px] pl-3.5 text-[14.5px] font-semibold leading-snug text-white/90 sm:mt-4 sm:text-[18.5px]"
                   style={{ borderColor: CIAN }}
                 >
                   Salva tu diente, <b className="text-white">alivia el dolor</b>
@@ -433,9 +424,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                 </p>
               </div>
 
-              <div className="flex justify-center lg:justify-end">
-                <Diente ancho="w-[220px] sm:w-[330px]" />
-              </div>
+              <Diente ancho="w-[112px] sm:w-[170px] lg:w-[200px]" />
             </div>
           ) : (
             <div className="mt-5 flex items-center justify-between gap-5">
@@ -465,59 +454,60 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
 
       {/* ── Cuerpo claro ───────────────────────────────────────────── */}
       <div style={{ background: `linear-gradient(180deg, ${CLARO} 0%, #F7FAFD 55%)` }}>
-        <div className="px-4 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-6">
+        <div className="px-4 pb-4 pt-3.5 sm:px-8 sm:pb-4 sm:pt-3.5">
           <AnimatePresence mode="wait">
             {/* Pantalla 1: de qué se trata */}
             {paso === 'info' && (
               <motion.div key="info" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease: EASE }}>
-                <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+                <div className="grid gap-2 sm:grid-cols-3 sm:gap-3.5">
                   {REQUISITOS.map(({ icono: Icono, titulo, destacado }) => (
-                    <div key={destacado} className="flex items-center gap-4 rounded-[22px] bg-white px-5 py-4" style={{ boxShadow: SOMBRA_PASTILLA }}>
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px]" style={{ backgroundColor: `${CIAN}1A` }}>
-                        <Icono className="h-7 w-7" style={{ color: TEAL }} />
+                    <div key={destacado} className="flex items-center gap-3 rounded-[18px] bg-white px-3.5 py-2.5 sm:gap-3.5 sm:px-4 sm:py-3.5" style={{ boxShadow: SOMBRA_PASTILLA }}>
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] sm:h-11 sm:w-11 sm:rounded-[14px]" style={{ backgroundColor: `${CIAN}1A` }}>
+                        <Icono className="h-5 w-5 sm:h-6 sm:w-6" style={{ color: TEAL }} />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[14px] font-bold leading-tight text-slate-500">{titulo}</span>
-                        <span className="block text-[18px] font-black leading-tight text-[#071B3A]">{destacado}</span>
+                        <span className="block text-[13px] font-bold leading-tight text-slate-500">{titulo}</span>
+                        <span className="block text-[16.5px] font-black leading-tight text-[#071B3A]">{destacado}</span>
                       </span>
                     </div>
                   ))}
                 </div>
 
-                <BotonLima onClick={irAAgendar} grande className="mt-4 w-full sm:mt-5">
-                  <CalendarCheck2 className="h-7 w-7" />
+                <BotonLima onClick={irAAgendar} grande className="mt-3.5 w-full sm:mt-4">
+                  <CalendarCheck2 className="h-6 w-6" />
                   Agenda tu evaluación gratuita
                   <ArrowRight className="h-6 w-6" />
                 </BotonLima>
 
-                <p className="mt-3 text-center text-[11.5px] font-semibold leading-relaxed text-slate-400">
-                  Requisitos definidos por Fonasa. El tratamiento lo indica el dentista y en la evaluación te confirmamos si
-                  calificas. ¿Dudas? Toca el chat abajo a la derecha.
+                <p className="mt-2 text-center text-[11px] font-semibold leading-relaxed text-slate-400">
+                  Requisitos de Fonasa. <span className="hidden sm:inline">El tratamiento lo indica el dentista. </span>¿Dudas? Toca el chat.
                 </p>
 
-                {HAY_VALORES && (
-                  <div className="mt-4 rounded-[22px] bg-white p-5" style={{ boxShadow: SOMBRA_PASTILLA }}>
-                    <p className="text-[17px] font-black text-[#071B3A]">Lo que pagas con tu bono</p>
-                    <p className="mt-0.5 text-[12.5px] font-bold text-slate-500">
-                      Depende de cuántas raíces tiene el diente. El resto lo paga Fonasa directamente a la clínica.
+                {HAY_VALORES && RANGO_COPAGO && (
+                  <div className="mt-2.5 rounded-[16px] bg-white px-4 py-2.5" style={{ boxShadow: SOMBRA_PASTILLA }}>
+                    {/* En el teléfono una línea; en pantallas grandes, el detalle por diente */}
+                    <p className="text-center text-[12.5px] font-bold text-slate-500 sm:hidden">
+                      Tu copago con el bono PAD, desde{' '}
+                      <b className="text-[14px] font-black" style={{ color: GREEN }}>
+                        {formatearPesos(RANGO_COPAGO.minimo)}
+                      </b>
                     </p>
-                    <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+
+                    <div className="hidden flex-wrap items-center gap-x-4 gap-y-2 sm:flex">
+                      <span className="text-[12.5px] font-black leading-tight text-[#071B3A]">
+                        Tu copago
+                        <span className="block text-[10.5px] font-bold text-slate-400">con el bono PAD</span>
+                      </span>
                       {VALORES_FONASA.filter((v) => v.copago !== null).map((v) => (
-                        <div key={v.codigo} className="rounded-[18px] px-4 py-3.5" style={{ backgroundColor: CLARO }}>
-                          <span className="block text-[13.5px] font-black text-[#071B3A]">{v.etiqueta}</span>
-                          <span className="block text-[11.5px] font-bold text-slate-500">{v.detalle}</span>
-                          <span className="mt-2 block text-[24px] font-black leading-none" style={{ color: GREEN }}>
+                        <span key={v.codigo} className="flex items-center gap-2 rounded-full px-3 py-1.5" style={{ backgroundColor: CLARO }}>
+                          <span className="text-[11.5px] font-bold text-slate-500">{v.etiqueta}</span>
+                          <span className="text-[14px] font-black leading-none" style={{ color: GREEN }}>
                             {formatearPesos(v.copago as number)}
                           </span>
-                          {v.total != null && (
-                            <span className="mt-1 block text-[11px] font-bold text-slate-400">
-                              Valor total {formatearPesos(v.total)} · Fonasa cubre el resto
-                            </span>
-                          )}
-                        </div>
+                        </span>
                       ))}
+                      <span className="text-[10.5px] font-semibold text-slate-400">Fonasa paga el resto · lo confirmas en la evaluación</span>
                     </div>
-                    <p className="mt-3 text-[11.5px] font-semibold leading-relaxed text-slate-400">{NOTA_VALORES}</p>
                   </div>
                 )}
               </motion.div>
@@ -526,7 +516,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
             {/* Pantalla 2: elegir doctora */}
             {paso === 'profesional' && (
               <motion.div key="profesional" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease: EASE }}>
-                <p className="text-[14px] font-semibold leading-relaxed text-slate-500">
+                <p className="text-[13px] font-semibold leading-relaxed text-slate-500 sm:text-[14px]">
                   Las dos son endodoncistas y atienden con convenio Fonasa. Después eliges el día y la hora.
                 </p>
 
@@ -537,7 +527,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                   </div>
                 ) : (
                   <>
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div className="mt-3 grid gap-2.5 sm:mt-4 sm:grid-cols-2 sm:gap-4">
                       {profesionales.map((p) => {
                         const elegida = marcada?.id === p.id
                         return (
@@ -549,7 +539,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                               setError('')
                               setMarcada(p)
                             }}
-                            className="relative flex items-center gap-4 rounded-[28px] bg-white p-4 text-left transition sm:p-5"
+                            className="relative flex items-center gap-3.5 rounded-[24px] bg-white p-3 text-left transition sm:gap-4 sm:rounded-[28px] sm:p-5"
                             style={{
                               boxShadow: elegida
                                 ? `0 0 0 3px ${CIAN}, 0 0 0 9px rgba(34,179,207,0.18), 0 18px 36px -20px rgba(7,27,58,0.6)`
@@ -562,11 +552,11 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                                 alt={`Dra. ${nombreCorto(p)}`}
                                 width={220}
                                 height={220}
-                                className="h-[132px] w-[132px] shrink-0 rounded-[22px] object-cover sm:h-[176px] sm:w-[176px]"
+                                className="h-[104px] w-[104px] shrink-0 rounded-[18px] object-cover sm:h-[176px] sm:w-[176px] sm:rounded-[22px]"
                               />
                             ) : (
                               <span
-                                className="flex h-[132px] w-[132px] shrink-0 items-center justify-center rounded-[22px] text-[44px] font-black text-white sm:h-[176px] sm:w-[176px]"
+                                className="flex h-[104px] w-[104px] shrink-0 items-center justify-center rounded-[18px] text-[36px] font-black text-white sm:h-[176px] sm:w-[176px] sm:rounded-[22px]"
                                 style={{ background: AZUL_DEGRADADO }}
                               >
                                 {p.nombre.trim().charAt(0)}
@@ -577,9 +567,9 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                               <span className="block text-[19px] font-black leading-tight tracking-tight text-[#071B3A] sm:text-[21px]">
                                 Dra. {nombreCorto(p)}
                               </span>
-                              <span className="mt-1.5 block text-[14.5px] font-bold text-slate-500">Endodoncista</span>
+                              <span className="mt-1 block text-[12.5px] font-bold text-slate-500 sm:mt-1.5 sm:text-[14.5px]">Endodoncista</span>
                               <span
-                                className="mt-3 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-extrabold"
+                                className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold sm:mt-3 sm:px-4 sm:py-2 sm:text-[12.5px]"
                                 style={{ backgroundColor: `${CIAN}1A`, color: '#0A7A91' }}
                               >
                                 <Stethoscope size={14} /> Tratamiento de conducto
@@ -597,11 +587,11 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                       })}
                     </div>
 
-                    <div className="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="mt-3 flex flex-col-reverse gap-2 sm:mt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-2.5">
                       <button
                         type="button"
                         onClick={volver}
-                        className="flex items-center justify-center gap-2 rounded-full border-2 bg-white px-7 py-3.5 text-[14.5px] font-black text-slate-500 transition hover:text-[#071B3A]"
+                        className="flex items-center justify-center gap-2 rounded-full border-2 bg-white px-7 py-2.5 text-[14px] font-black text-slate-500 transition hover:text-[#071B3A] sm:py-3.5 sm:text-[14.5px]"
                         style={{ borderColor: BORDER }}
                       >
                         <ArrowLeft size={17} /> Volver
@@ -868,10 +858,11 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
         </div>
 
         {/* ── Franja de datos de la clínica ────────────────────────── */}
-        <div className="relative pt-7 sm:pt-10" style={{ background: AZUL_DEGRADADO }}>
+        <div className="relative pt-5 sm:pt-6" style={{ background: AZUL_DEGRADADO }}>
           <Curva color="#F7FAFD" invertida />
 
-          <div className="relative grid gap-2 px-5 pb-5 sm:px-8 sm:pb-6 md:grid-cols-3">
+          {esInfo && (
+          <div className="relative grid gap-1.5 px-5 pb-2 sm:px-8 sm:pb-3 md:grid-cols-3">
             {[
               { icono: MapPin, titulo: 'Dirección', texto: DIRECCION, href: MAPA_URL, externo: true },
               { icono: Phone, titulo: 'Teléfono y WhatsApp', texto: WHATSAPP_CLINICA_LABEL, href: `tel:+${WHATSAPP_CLINICA}`, externo: false },
@@ -879,8 +870,8 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
             ].map(({ icono: Icono, titulo, texto, href, externo }, i) => {
               const contenido = (
                 <>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-white/10">
-                    <Icono className="h-[18px] w-[18px]" style={{ color: CIAN }} />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] bg-white/10">
+                    <Icono className="h-4 w-4" style={{ color: CIAN }} />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-white/45">{titulo}</span>
@@ -888,7 +879,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                   </span>
                 </>
               )
-              const clases = `flex items-center gap-3 rounded-[16px] px-3 py-2.5 transition ${i > 0 ? 'md:border-l md:border-white/10' : ''}`
+              const clases = `flex items-center gap-2.5 rounded-[14px] px-3 py-1.5 transition sm:py-2 ${i > 0 ? 'md:border-l md:border-white/10' : ''}`
               return href ? (
                 <a key={titulo} href={href} {...(externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`${clases} hover:bg-white/5`}>
                   {contenido}
@@ -900,9 +891,10 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
               )
             })}
           </div>
+          )}
 
-          <p className="relative px-5 pb-5 text-center text-[11px] font-semibold text-white/35 sm:px-8">
-            Centro Médico y Dental Dignidad SpA · Que sonreír sea costumbre ·{' '}
+          <p className="relative px-5 pb-3 pt-1 text-center text-[10px] font-semibold text-white/35 sm:px-8">
+            <span className="hidden sm:inline">Centro Médico y Dental Dignidad SpA · Que sonreír sea costumbre · </span>
             <a href="/privacidad" className="underline underline-offset-2 hover:text-white/60">
               Aviso de privacidad
             </a>

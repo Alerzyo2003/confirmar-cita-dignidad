@@ -60,15 +60,27 @@ export function BrandBar() {
   )
 }
 
-// Fondo con la imagen de la clínica, igual que en /agendar
-export function FondoClinica({ children, imagen = '/fondo-agendar.png' }: { children: ReactNode; imagen?: string }) {
+// Fondo con la imagen de la clínica, igual que en /agendar.
+// `centrado` es para las páginas de tarjeta ancha (como /fonasa), donde dejar
+// la tarjeta pegada a la derecha se ve desbalanceado en pantallas grandes.
+export function FondoClinica({
+  children,
+  imagen = '/fondo-agendar.png',
+  centrado = false,
+}: {
+  children: ReactNode
+  imagen?: string
+  centrado?: boolean
+}) {
   return (
     <main className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#071B3A]">
       <div aria-hidden="true" className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url('${imagen}')` }} />
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[#071B3A]/[0.22]" />
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0"
         style={{ background: 'linear-gradient(90deg, rgba(7,27,58,0.35) 0%, rgba(7,27,58,0.06) 50%, rgba(7,27,58,0.2) 100%)' }} />
-      <div className="relative z-10 flex min-h-[100dvh] w-full items-center justify-center p-3 sm:p-5 lg:justify-end lg:p-7">
+      <div
+        className={`relative z-10 flex min-h-[100dvh] w-full items-center justify-center p-3 sm:p-5 lg:p-7 ${centrado ? '' : 'lg:justify-end'}`}
+      >
         {children}
       </div>
     </main>

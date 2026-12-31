@@ -5,7 +5,7 @@ import Script from 'next/script'
 import { usePathname } from 'next/navigation'
 
 const PIXEL = '430028382982064'
-const PAGINAS = ['/', '/agendar']
+const PAGINAS = ['/', '/agendar', '/fonasa']
 
 export default function PixelMeta() {
   if (!PAGINAS.includes(usePathname())) return null

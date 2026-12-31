@@ -18,8 +18,8 @@ const EQUIPO: Record<string, Ficha> = {
   '888aa12f-039c-4ae7-9cf5-cd406262b653': { nombre: 'Dra. Antonia Urbina', foto: '/equipo/antonia-urbina.webp' },
   '50238683-5ce6-4755-8a99-688b7913cfc8': { nombre: 'Dra. Natalia Álvarez', foto: '/equipo/natalia-alvarez.webp' },
   // General
-  // La web tiene un "Dr. Isaac Reyes"; falta confirmar que sea la misma persona para usar esa foto
-  '1e3e5029-3700-4f9e-94b9-dc56410784f0': { nombre: 'Dr. Isaac Leyton' },
+  // En la ficha figura como "ISAAC ISRAEL LEYTON"; los pacientes lo conocen como Dr. Isaac Reyes
+  '1e3e5029-3700-4f9e-94b9-dc56410784f0': { nombre: 'Dr. Isaac Reyes', foto: '/equipo/isaac-reyes.webp' },
   'bc72e93f-8267-47dc-be4b-b4f8a4f8f555': { nombre: 'Dra. Moyra Canales', foto: '/equipo/moyra-canales.webp' },
   '341e5213-c690-48c9-a0b4-ba18486b2e7a': { nombre: 'Dr. Patricio Yavar', foto: '/equipo/patricio-yavar.webp' },
   'ab64bb89-5c53-4a42-9803-32e9beaafa4d': { nombre: 'Dr. Paulo Cerda', foto: '/equipo/paulo-cerda.webp' },

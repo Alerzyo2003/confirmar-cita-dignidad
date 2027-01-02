@@ -300,10 +300,11 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
   return (
     <>
       {/* ── Encabezado azul ────────────────────────────────────────── */}
-      <div className="relative overflow-hidden" style={{ background: AZUL_DEGRADADO }}>
+      {/* data-agendando: mientras elige y llena sus datos, la burbuja de dudas se achica en el teléfono */}
+      <div data-agendando={esInfo ? undefined : ''} className="relative overflow-hidden" style={{ background: AZUL_DEGRADADO }}>
         <LucesEncabezado />
 
-        <div className={`relative px-5 sm:px-7 ${esInfo ? 'pb-9 pt-4 sm:pb-10 sm:pt-5' : 'pb-10 pt-4 sm:pb-12 sm:pt-5'}`}>
+        <div className={`relative px-5 sm:px-7 ${esInfo ? 'pb-9 pt-4 max-sm:[@media(max-height:680px)]:pb-7 max-sm:[@media(max-height:680px)]:pt-3 sm:pb-10 sm:pt-5' : 'pb-10 pt-4 sm:pb-12 sm:pt-5'}`}>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Logos />
 
@@ -315,8 +316,8 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
           {esInfo ? (
             <div className="mt-4 flex items-center gap-3 sm:gap-5">
               <div className="min-w-0 flex-1">
-                <h1 className="text-[40px] font-black leading-[0.88] tracking-tight text-white sm:text-[56px]">Endodoncia</h1>
-                <p className="mt-1 text-[16px] font-bold text-white/65 sm:text-[23px]">(Tratamiento de conducto)</p>
+                <h1 className="text-[40px] max-[380px]:text-[36px] font-black leading-[0.88] tracking-tight text-white sm:text-[56px]">Endodoncia</h1>
+                <p className="mt-1 whitespace-nowrap text-[14.5px] font-bold text-white/65 sm:text-[23px]">(Tratamiento de conducto)</p>
                 <p
                   className="mt-3 border-l-[4px] pl-3.5 text-[14.5px] font-semibold leading-snug text-white/90 sm:mt-4 sm:text-[18.5px]"
                   style={{ borderColor: CIAN }}
@@ -361,9 +362,10 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
             {/* Pantalla 1: de qué se trata */}
             {paso === 'info' && (
               <motion.div key="info" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease: EASE }}>
-                <div className="grid gap-2 sm:grid-cols-3 sm:gap-3.5">
+                {/* En teléfonos bajos todo va más junto, para que el botón de agendar quede sobre la burbuja de dudas */}
+                <div className="grid gap-2 max-sm:[@media(max-height:680px)]:gap-1.5 sm:grid-cols-3 sm:gap-3.5">
                   {REQUISITOS.map(({ icono: Icono, titulo, destacado }) => (
-                    <div key={destacado} className="flex items-center gap-3 rounded-[18px] bg-white px-3.5 py-2.5 sm:gap-3.5 sm:px-4 sm:py-3.5" style={{ boxShadow: SOMBRA_PASTILLA }}>
+                    <div key={destacado} className="flex items-center gap-3 rounded-[18px] bg-white px-3.5 py-2.5 max-sm:[@media(max-height:680px)]:py-1.5 sm:gap-3.5 sm:px-4 sm:py-3.5" style={{ boxShadow: SOMBRA_PASTILLA }}>
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] sm:h-11 sm:w-11 sm:rounded-[14px]" style={{ backgroundColor: `${CIAN}1A` }}>
                         <Icono className="h-5 w-5 sm:h-6 sm:w-6" style={{ color: TEAL }} />
                       </span>
@@ -375,7 +377,7 @@ export default function FonasaFlujo({ endodoncistas }: { endodoncistas: Endodonc
                   ))}
                 </div>
 
-                <BotonLima onClick={irAAgendar} grande className="mt-3.5 w-full sm:mt-4">
+                <BotonLima onClick={irAAgendar} grande className="mt-3.5 w-full max-[380px]:text-[15.5px] max-sm:[@media(max-height:680px)]:mt-2.5 sm:mt-4">
                   <CalendarCheck2 className="h-6 w-6" />
                   Agenda tu evaluación gratuita
                   <ArrowRight className="h-6 w-6" />

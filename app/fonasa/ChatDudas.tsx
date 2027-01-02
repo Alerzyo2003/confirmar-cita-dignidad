@@ -7,7 +7,7 @@
 // (otro número) queda como salida cuando el paciente necesita a una persona.
 
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { MessageCircle, Send, X } from 'lucide-react'
 import { WHATSAPP_CLINICA_LABEL, enlaceWhatsApp } from '../_components/Marca'
 import { RANGO_COPAGO, VALORES_FONASA, formatearPesos } from './valores'
@@ -135,7 +135,28 @@ export default function ChatDudas({ abiertoInicial = false }: { abiertoInicial?:
   const [burbujas, setBurbujas] = useState<Burbuja[]>(SALUDO)
   const [respondidas, setRespondidas] = useState<string[]>([])
   const [escribiendo, setEscribiendo] = useState(false)
+  // Mensaje que invita a tocar la burbuja: aparece solo una vez, al rato de entrar
+  const [invitacion, setInvitacion] = useState(false)
+  // La burbuja late hasta que el paciente abre el chat por primera vez
+  const [yaAbierto, setYaAbierto] = useState(abiertoInicial)
+  const sinMovimiento = useReducedMotion()
   const finRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (yaAbierto) return
+    const mostrar = window.setTimeout(() => setInvitacion(true), 2000)
+    const ocultar = window.setTimeout(() => setInvitacion(false), 12000)
+    return () => {
+      window.clearTimeout(mostrar)
+      window.clearTimeout(ocultar)
+    }
+  }, [yaAbierto])
+
+  const abrir = () => {
+    setInvitacion(false)
+    setYaAbierto(true)
+    setAbierto(true)
+  }
 
   useEffect(() => {
     if (abierto) finRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
@@ -156,17 +177,65 @@ export default function ChatDudas({ abiertoInicial = false }: { abiertoInicial?:
 
   return (
     <>
-      {/* Botón flotante */}
-      <button
-        type="button"
-        onClick={() => setAbierto(true)}
-        aria-label="Abrir chat de dudas"
-        className={`fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full px-5 py-3.5 text-[14px] font-black text-white shadow-[0_18px_40px_-14px_rgba(7,27,58,0.8)] transition hover:brightness-110 ${abierto ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
-        style={{ backgroundColor: NAVY }}
-      >
-        <MessageCircle size={20} style={{ color: AMBER }} />
-        ¿Tienes dudas?
-      </button>
+      {/* Mensaje que sale de la burbuja */}
+      <AnimatePresence>
+        {invitacion && !abierto && (
+          <motion.div
+            key="invitacion"
+            initial={{ opacity: 0, y: 12, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.95 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: 'bottom right' }}
+            className="fixed bottom-[88px] right-4 z-40 flex max-w-[270px] [@media(max-height:600px)]:hidden items-start rounded-[20px] rounded-br-md bg-white shadow-[0_18px_44px_-12px_rgba(7,27,58,0.55)] ring-1 ring-[#E3EAF2]"
+          >
+            <button type="button" onClick={abrir} className="py-3 pl-4 text-left text-[#071B3A]">
+              <span className="block text-[14px] font-black leading-tight">¡Hola! 👋 Toca aquí</span>
+              <span className="mt-0.5 block text-[13px] font-semibold leading-snug text-slate-600">
+                Te respondo al tiro: precio, requisitos y si duele.
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setInvitacion(false)}
+              aria-label="Cerrar mensaje"
+              className="flex h-10 w-10 shrink-0 items-center justify-center text-slate-400 transition hover:text-slate-600"
+            >
+              <X size={16} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Botón flotante: ámbar para que resalte sobre el azul y no compita con el botón lima de agendar */}
+      <div className={`fixed bottom-4 right-4 z-40 transition-opacity ${abierto ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>
+        {!yaAbierto && !sinMovimiento && (
+          <motion.span
+            aria-hidden
+            className="absolute inset-0 rounded-full"
+            style={{ backgroundColor: AMBER }}
+            animate={{ scaleX: [1, 1.16], scaleY: [1, 1.5], opacity: [0.6, 0] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }}
+          />
+        )}
+        <button
+          type="button"
+          onClick={abrir}
+          tabIndex={abierto ? -1 : 0}
+          aria-label="¿Tienes dudas? Abrir chat"
+          className="relative flex items-center gap-2.5 rounded-full border-2 border-white px-5 py-3.5 text-[16px] font-black [@media(max-height:600px)]:px-4 [@media(max-height:600px)]:py-2.5 [@media(max-height:600px)]:text-[14px] shadow-[0_18px_40px_-12px_rgba(7,27,58,0.75)] transition hover:brightness-105 active:scale-[0.98]"
+          style={{ backgroundColor: AMBER, color: NAVY }}
+        >
+          <motion.span
+            className="flex"
+            animate={yaAbierto || sinMovimiento ? { rotate: 0 } : { rotate: [0, -14, 12, -8, 0] }}
+            transition={yaAbierto || sinMovimiento ? { duration: 0 } : { duration: 0.7, repeat: Infinity, repeatDelay: 2.5 }}
+          >
+            <MessageCircle size={23} strokeWidth={2.6} />
+          </motion.span>
+          ¿Tienes dudas?
+        </button>
+      </div>
 
       <AnimatePresence>
         {abierto && (
